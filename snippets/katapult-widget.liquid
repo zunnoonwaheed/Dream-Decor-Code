@@ -1,0 +1,66 @@
+<!-- Katapult -->
+<div class="katapult-price-calculator">
+  <div class="katapult-flex">
+    <div style="display:block !important" class="katapult-price-calculator-logo"></div>
+    &nbsp;
+    <span class="katapult-price-calculator-lease">Lease to own</span>
+    &nbsp;
+    <span class="katapult-price-calculator-pay"
+          data-katapult-item-price="{{ product.selected_or_first_available_variant.price | divided_by: 100.0 }}">
+          Pay as low as
+    </span>
+    &nbsp;
+    <a href="#"
+       class="katapult-price-calculator-price btn-katapult-price-calculator"
+       data-katapult-item-price="{{ product.selected_or_first_available_variant.price | divided_by: 100.0 }}">
+       $/week
+    </a>
+  </div>
+  <div>
+    <a href="#"
+       class="katapult-price-calculator-pre-approve btn-katapult-price-calculator">
+       Get Pre-approved! No Credit Required!
+    </a>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.btn-katapult-price-calculator').forEach((item) => {
+    item.addEventListener('click', function(e) {
+      e.preventDefault()
+      var calcData = {
+        cash_price: {{ product.selected_or_first_available_variant.price | divided_by: 100.0 }}
+      }
+      katapult.loadPriceCalculator(calcData);
+    })
+  })
+</script>
+
+<script>
+  var _katapult_config = {
+    api_key: "0228ce465887003682275741c0378827f9d270c8",
+    environment: "https://www.katapult.com"
+  };
+
+  !function(e,t){
+    e.katapult=e.katapult||{};
+    var n,i,r;i=!1,
+    n=document.createElement("script"),
+    n.type="text/javascript",
+    n.async=!0,
+    n.src=t.environment+"/plugin/js/katapult.js",
+    n.onload=n.onreadystatechange=function(){
+      i||this.readyState&&"complete"!=this.readyState||(i=!0,e.katapult.setConfig(t.api_key))
+    },
+    r=document.getElementsByTagName("script")[0],
+    r.parentNode.insertBefore(n,r);
+
+    var s=document.createElement("link");
+    s.setAttribute("rel","stylesheet");
+    s.setAttribute("type","text/css");
+    s.setAttribute("href",t.environment+"/plugin/css/katapult.css");
+    var a=document.querySelector("head");
+    a.insertBefore(s,a.firstChild)
+  }(window,_katapult_config);
+</script>
+<!-- End Katapult -->

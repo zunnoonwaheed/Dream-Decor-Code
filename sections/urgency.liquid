@@ -1,0 +1,462 @@
+{% comment %}
+  Dream Decor — Urgency Bar (Premium Light)
+  File: sections/dd-urgency-bar.liquid
+{% endcomment %}
+
+{%- liquid
+  assign p = section.settings.product
+  assign queen_qty = blank
+  assign king_qty  = blank
+  assign full_qty  = blank
+
+  if p != blank
+    for v in p.variants
+      if v.available and v.inventory_management != blank
+        assign opt1 = v.option1 | downcase
+        assign opt2 = v.option2 | downcase
+        assign opt3 = v.option3 | downcase
+
+        if opt1 == 'queen' or opt2 == 'queen' or opt3 == 'queen'
+          assign queen_qty = v.inventory_quantity
+        endif
+        if opt1 == 'king' or opt2 == 'king' or opt3 == 'king'
+          assign king_qty = v.inventory_quantity
+        endif
+        if opt1 == 'full' or opt2 == 'full' or opt3 == 'full'
+          assign full_qty = v.inventory_quantity
+        endif
+      endif
+    endfor
+  endif
+
+  assign low_threshold = section.settings.low_threshold | default: 18
+-%}
+
+<section class="ddU ddU-{{ section.id }}" aria-label="Urgency bar">
+  <div class="ddU__outer">
+    <div class="ddU__card">
+      <span class="ddU__dash" aria-hidden="true"></span>
+
+      <!-- Header -->
+      <div class="ddU__head">
+        <div class="ddU__headLeft">
+          <span class="ddU__icon" aria-hidden="true">⚠️</span>
+          <div class="ddU__titles">
+            <div class="ddU__title">{{ section.settings.title | escape }}</div>
+            <div class="ddU__sub">{{ section.settings.subtext | escape }}</div>
+          </div>
+        </div>
+
+        {% if section.settings.show_countdown %}
+          <div class="ddU__timer" aria-live="polite">
+            <span class="ddU__timerLabel">Ends in</span>
+            <span class="ddU__timerTime" data-dd-countdown>—</span>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="ddU__rule"></div>
+
+      <!-- Stock -->
+      <div class="ddU__stockWrap">
+        <div class="ddU__stockTitle">{{ section.settings.stock_label | escape }}</div>
+
+        <div class="ddU__grid">
+          {%- if section.settings.use_dynamic_stock and p != blank -%}
+
+            <!-- Queen -->
+            <div class="ddU__item">
+              <div class="ddU__name">Queen</div>
+              <div class="ddU__meta">
+                <span class="ddU__num">{% if queen_qty != blank %}{{ queen_qty }}{% else %}—{% endif %}</span>
+                <span class="ddU__remain">remaining</span>
+              </div>
+              {% if queen_qty != blank and queen_qty <= low_threshold %}
+                <div class="ddU__badge ddU__badge--low">Low</div>
+              {% endif %}
+            </div>
+
+            <!-- King -->
+            <div class="ddU__item">
+              <div class="ddU__name">King</div>
+              <div class="ddU__meta">
+                <span class="ddU__num">{% if king_qty != blank %}{{ king_qty }}{% else %}—{% endif %}</span>
+                <span class="ddU__remain">remaining</span>
+              </div>
+              {% if king_qty != blank and king_qty <= low_threshold %}
+                <div class="ddU__badge ddU__badge--low">Low</div>
+              {% endif %}
+            </div>
+
+            <!-- Full -->
+            <div class="ddU__item">
+              <div class="ddU__name">Full</div>
+              <div class="ddU__meta">
+                <span class="ddU__num">{% if full_qty != blank %}{{ full_qty }}{% else %}—{% endif %}</span>
+                <span class="ddU__remain">remaining</span>
+              </div>
+              {% if full_qty != blank and full_qty <= low_threshold %}
+                <div class="ddU__badge ddU__badge--low">Low</div>
+              {% endif %}
+            </div>
+
+          {%- else -%}
+
+            <div class="ddU__item">
+              <div class="ddU__name">Queen</div>
+              <div class="ddU__meta">
+                <span class="ddU__num">{{ section.settings.queen_manual }}</span>
+                <span class="ddU__remain">remaining</span>
+              </div>
+            </div>
+
+            <div class="ddU__item">
+              <div class="ddU__name">King</div>
+              <div class="ddU__meta">
+                <span class="ddU__num">{{ section.settings.king_manual }}</span>
+                <span class="ddU__remain">remaining</span>
+              </div>
+              <div class="ddU__badge ddU__badge--low">Low</div>
+            </div>
+
+            <div class="ddU__item">
+              <div class="ddU__name">Full</div>
+              <div class="ddU__meta">
+                <span class="ddU__num">{{ section.settings.full_manual }}</span>
+                <span class="ddU__remain">remaining</span>
+              </div>
+            </div>
+
+          {%- endif -%}
+        </div>
+
+        <div class="ddU__note">{{ section.settings.note | escape }}</div>
+
+        {% if section.settings.show_cta %}
+          <a class="ddU__btn" href="{{ section.settings.cta_link }}">
+            {{ section.settings.cta_text | escape }}
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .ddU-{{ section.id }}{
+    --bg:#ffffff;
+    --ink:#0b0f17;
+    --muted:rgba(11,15,23,.62);
+    --border:rgba(15,23,42,.12);
+    --dash:rgba(15,23,42,.36);
+    --soft:rgba(15,23,42,.03);
+    --pill:#0b0f17;
+    --warn:rgba(245,158,11,.12);
+    --lowText:#d64545;
+    --lowBg:rgba(214,69,69,.10);
+    --lowBd:rgba(214,69,69,.20);
+  }
+
+  .ddU{
+    padding: {{ section.settings.padding_top }}px 16px {{ section.settings.padding_bottom }}px;
+  }
+
+  .ddU__outer{
+    max-width: 1120px;
+    margin: 0 auto;
+  }
+
+  .ddU__card{
+    position: relative;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 22px 20px;
+    box-shadow: 0 14px 40px rgba(0,0,0,.06);
+    overflow: hidden;
+  }
+
+  /* dashed inner */
+  .ddU__dash{
+    position:absolute;
+    inset: 14px;
+    border: 2px dashed var(--dash);
+    border-radius: 12px;
+    pointer-events:none;
+  }
+
+  .ddU__head{
+    position: relative;
+    z-index: 1;
+    display:flex;
+    align-items:flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .ddU__headLeft{
+    display:flex;
+    gap: 12px;
+    align-items:flex-start;
+    min-width:0;
+  }
+
+  .ddU__icon{
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    background: var(--warn);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size: 16px;
+    flex-shrink:0;
+    margin-top: 1px;
+  }
+
+  /* Lighter typography */
+  .ddU__title{
+    font-size: 18px;
+    font-weight: 600;   /* was bold, now premium light */
+    letter-spacing: .2px;
+    text-transform: uppercase;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+
+  .ddU__sub{
+    margin-top: 6px;
+    font-size: 15px;
+    font-weight: 450;   /* lighter */
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  /* Timer pill — not too bold */
+  .ddU__timer{
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    gap: 10px;
+    background: rgba(11,15,23,.92);
+    color:#fff;
+    border-radius: 999px;
+    padding: 10px 14px;
+    box-shadow: 0 14px 28px rgba(11,15,23,.18);
+  }
+
+  .ddU__timerLabel{
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .18px;
+    text-transform: uppercase;
+    opacity: .8;
+  }
+
+  .ddU__timerTime{
+    font-size: 14px;
+    font-weight: 600; /* lighter */
+    letter-spacing: .2px;
+  }
+
+  .ddU__rule{
+    position: relative;
+    z-index: 1;
+    height: 1px;
+    background: var(--border);
+    margin: 16px 0 14px;
+  }
+
+  .ddU__stockWrap{
+    position: relative;
+    z-index: 1;
+  }
+
+  .ddU__stockTitle{
+    font-size: 14px;
+    font-weight: 600;  /* lighter */
+    color: var(--ink);
+    letter-spacing: .18px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  /* Center aligned grid */
+  .ddU__grid{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .ddU__item{
+    border: 1px solid var(--border);
+    background: var(--soft);
+    border-radius: 14px;
+    padding: 16px 14px;
+    text-align: center;           /* center aligned */
+  }
+
+  .ddU__name{
+    font-size: 16px;
+    font-weight: 600;             /* lighter */
+    color: var(--ink);
+    margin-bottom: 12px;
+      text-align: center;  
+  }
+
+  .ddU__meta{
+    display:flex;
+    align-items: baseline;
+    justify-content:center !important;       /* center aligned */
+    gap: 10px;
+  }
+
+  .ddU__num{
+    font-size: 28px;
+    font-weight: 650;             /* not too bold */
+    color: var(--ink);
+    line-height: 1;
+  }
+
+  .ddU__remain{
+    font-size: 16px;
+    font-weight: 450;
+    color: var(--muted);
+  }
+
+  .ddU__badge{
+    display:inline-flex;
+    margin-top: 12px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--lowBd);
+    background: var(--lowBg);
+    color: var(--lowText);
+    font-size: 12px;
+    font-weight: 650; /* softer */
+    letter-spacing: .12px;
+    text-transform: uppercase;
+    justify-content:center;
+  }
+
+  .ddU__note{
+    margin-top: 14px;
+    font-size: 14.5px;
+    font-weight: 450;
+    color: rgba(11,15,23,.72);
+    line-height: 1.7;
+  }
+
+  /* Softer button */
+  .ddU__btn{
+    margin-top: 14px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    background: rgba(11,15,23,.92);
+    color:#fff;
+    text-decoration:none;
+    padding: 12px 16px;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 600; /* lighter */
+    letter-spacing: .1px;
+    box-shadow: 0 14px 28px rgba(11,15,23,.14);
+    transition: transform .15s ease, opacity .15s ease;
+  }
+
+  .ddU__btn:hover{ transform: translateY(-1px); opacity: .94; }
+
+  @media (max-width: 900px){
+    .ddU__grid{ grid-template-columns: 1fr; }
+    .ddU__timer{ padding: 9px 12px; }
+  }
+
+  @media (max-width: 520px){
+    .ddU__card{ padding: 18px 14px 14px; }
+    .ddU__dash{ inset: 10px; }
+    .ddU__title{ font-size: 16px; }
+  }
+</style>
+
+{% if section.settings.show_countdown %}
+<script>
+  (function(){
+    var root = document.querySelector('.ddU-{{ section.id }}');
+    if(!root) return;
+
+    var el = root.querySelector('[data-dd-countdown]');
+    if(!el) return;
+
+    // End date format: YYYY-MM-DD
+    var endDateStr = "{{ section.settings.end_date }}";
+    if(!endDateStr) return;
+
+    // Use end of day local time
+    var target = new Date(endDateStr + "T23:59:59");
+    if(isNaN(target.getTime())) return;
+
+    function pad(n){ return n < 10 ? "0"+n : ""+n; }
+
+    function tick(){
+      var now = new Date();
+      var diff = target - now;
+
+      if(diff <= 0){
+        el.textContent = "Ending now";
+        return;
+      }
+
+      var total = Math.floor(diff / 1000);
+      var days  = Math.floor(total / 86400);
+      var hrs   = Math.floor((total % 86400) / 3600);
+      var mins  = Math.floor((total % 3600) / 60);
+
+      if(days > 0){
+        el.textContent = days + "d " + pad(hrs) + "h " + pad(mins) + "m";
+      } else {
+        el.textContent = pad(hrs) + "h " + pad(mins) + "m";
+      }
+    }
+
+    tick();
+    setInterval(tick, 30000); // update every 30s (lighter on performance)
+  })();
+</script>
+{% endif %}
+
+{% schema %}
+{
+  "name": "DD Urgency Bar",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Headline", "default": "TAX REFUND BUNDLE SALE ENDS MARCH 31" },
+    { "type": "text", "id": "subtext", "label": "Subheadline", "default": "These prices won’t repeat." },
+    { "type": "text", "id": "stock_label", "label": "Stock label", "default": "In stock now:" },
+    { "type": "textarea", "id": "note", "label": "Bottom note", "default": "When they’re gone, we restock at regular pricing. No rain checks." },
+
+    { "type": "checkbox", "id": "use_dynamic_stock", "label": "Use live inventory", "default": true },
+    { "type": "product", "id": "product", "label": "Inventory product" },
+    { "type": "range", "id": "low_threshold", "label": "Low threshold", "min": 1, "max": 50, "step": 1, "default": 18 },
+
+    { "type": "header", "content": "Manual stock" },
+    { "type": "text", "id": "queen_manual", "label": "Queen qty", "default": "38" },
+    { "type": "text", "id": "king_manual", "label": "King qty", "default": "15" },
+    { "type": "text", "id": "full_manual", "label": "Full qty", "default": "14" },
+
+    { "type": "header", "content": "Timer + button" },
+    { "type": "checkbox", "id": "show_countdown", "label": "Show timer", "default": true },
+    { "type": "text", "id": "end_date", "label": "End date", "default": "2026-03-31" },
+
+    { "type": "checkbox", "id": "show_cta", "label": "Show button", "default": true },
+    { "type": "text", "id": "cta_text", "label": "Button text", "default": "Check availability today" },
+    { "type": "url", "id": "cta_link", "label": "Button link" },
+
+    { "type": "header", "content": "Spacing" },
+    { "type": "range", "id": "padding_top", "label": "Padding top", "min": 0, "max": 80, "step": 2, "default": 12 },
+    { "type": "range", "id": "padding_bottom", "label": "Padding bottom", "min": 0, "max": 100, "step": 2, "default": 26 }
+  ],
+  "presets": [
+    { "name": "DD Urgency Bar" }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,659 @@
+{%- render 'section-spacing-collapsing' -%}
+
+<style>
+  {%- assign section_background = section.settings.background | default: settings.background -%}
+  {%- assign card_background = section.settings.product_card_background | default: settings.product_card_background -%}
+  {%- assign card_blends = false -%}
+
+  {%- unless section_background != 'rgba(0,0,0,0)' and card_background != 'rgba(0,0,0,0)' and section_background != card_background -%}
+    {%- assign card_blends = true -%}
+  {%- endunless -%}
+
+  #shopify-section-{{ section.id }} .product-list {
+    --product-list-gap: {% if section.settings.stack_products and section.settings.products_per_row_mobile == '2' %}{% if card_blends %}var(--product-list-row-gap){% endif %} var(--spacing-2){% else %}var(--product-list-row-gap) var(--product-list-column-gap){% endif %};
+    --product-list-items-per-row: {{ section.settings.products_per_row_mobile | times: 1 }};
+    --product-list-carousel-item-width: 74vw;
+    --product-list-grid: {% if section.settings.stack_products %}auto / repeat(var(--product-list-items-per-row), minmax(0, 1fr)){% else %}auto / auto-flow var(--product-list-carousel-item-width){% endif %};
+  }
+
+  @media screen and (min-width: 700px) {
+    #shopify-section-{{ section.id }} .product-list {
+      --product-list-gap: var(--product-list-row-gap) var(--product-list-column-gap);
+      --product-list-items-per-row: 2;
+      --product-list-carousel-item-width: 36vw;
+    }
+  }
+
+  @media screen and (min-width: 1000px) {
+    #shopify-section-{{ section.id }} .product-list {
+      --product-list-items-per-row: {{ section.settings.products_per_row_desktop }};
+      --product-list-carousel-item-width: calc(var(--container-inner-width) / {{ section.settings.products_per_row_desktop }} - (var(--product-list-column-gap) / {{ section.settings.products_per_row_desktop }} * {{ section.settings.products_per_row_desktop | minus: 1 }}));
+    }
+  }
+
+  /* ── Timer row ── */
+  #shopify-section-{{ section.id }} .fc-header-with-timer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: nowrap;
+  }
+
+  #shopify-section-{{ section.id }} .fc-header-with-timer .section-header-wrapper {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-bottom: 0 !important;
+  }
+
+  #shopify-section-{{ section.id }} .fc-header-with-timer .section-header-wrapper > * {
+    margin-bottom: 0 !important;
+  }
+
+  #shopify-section-{{ section.id }} .fc-countdown {
+    display: flex;
+    gap: {{ section.settings.timer_box_gap }}px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  #shopify-section-{{ section.id }} .fc-countdown-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: {{ section.settings.timer_box_width }}px;
+    padding: {{ section.settings.timer_box_padding_v }}px {{ section.settings.timer_box_padding_h }}px;
+    background-color: {{ section.settings.timer_box_bg }};
+    color: {{ section.settings.timer_box_text }};
+    border-radius: {{ section.settings.timer_box_radius }}px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+
+  #shopify-section-{{ section.id }} .fc-countdown-number {
+    font-size: {{ section.settings.timer_number_size }}px;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  #shopify-section-{{ section.id }} .fc-countdown-label {
+    font-size: {{ section.settings.timer_label_size }}px;
+    font-weight: 500;
+    opacity: 0.9;
+    text-transform: capitalize;
+  }
+
+  /* Expired message — hidden by default, shown via JS only */
+  #shopify-section-{{ section.id }} .fc-timer-expired {
+    font-size: {{ section.settings.timer_expired_size }}px;
+    font-weight: 600;
+    color: {{ section.settings.timer_expired_color }};
+    display: none;
+    flex-shrink: 0;
+  }
+
+  @media screen and (max-width: 767px) {
+    #shopify-section-{{ section.id }} .fc-header-with-timer {
+      flex-wrap: wrap;
+    }
+
+    #shopify-section-{{ section.id }} .fc-countdown {
+      width: 100%;
+      justify-content: center;
+    }
+
+    #shopify-section-{{ section.id }} .fc-countdown-box {
+      flex: 1;
+      min-width: 0;
+      max-width: 80px;
+      padding: 8px 6px;
+    }
+
+    #shopify-section-{{ section.id }} .fc-countdown-number {
+      font-size: {{ section.settings.timer_number_size | times: 0.65 | round }}px;
+    }
+
+    #shopify-section-{{ section.id }} .fc-countdown-label {
+      font-size: 10px;
+    }
+  }
+</style>
+
+<div {% render 'section-properties' %}>
+  <div class="section-stack">
+    {%- assign link_url = section.settings.link_url | default: section.settings.collection.url -%}
+
+    {%- if section.settings.show_timer -%}
+
+      <div class="fc-header-with-timer">
+
+        <div class="section-header-wrapper">
+          {%- render 'section-header',
+            subheading: section.settings.subheading,
+            heading: section.settings.title,
+            heading_color: section.settings.heading_color,
+            heading_gradient: section.settings.heading_gradient,
+            content: section.settings.content,
+            link_text: section.settings.link_text,
+            link_url: link_url,
+            heading_tag: section.settings.heading_tag,
+            subheading_position: section.settings.subheading_position
+          -%}
+        </div>
+
+        {{- '<!-- Timer boxes: hidden via JS once expired -->' -}}
+        <div class="fc-countdown"
+             data-end-date="{{ section.settings.timer_end_date }}"
+             data-end-time="{{ section.settings.timer_end_time }}">
+          <div class="fc-countdown-box">
+            <div class="fc-countdown-number" data-fc-days>00</div>
+            <div class="fc-countdown-label">{{ section.settings.timer_label_days }}</div>
+          </div>
+          <div class="fc-countdown-box">
+            <div class="fc-countdown-number" data-fc-hours>00</div>
+            <div class="fc-countdown-label">{{ section.settings.timer_label_hours }}</div>
+          </div>
+          <div class="fc-countdown-box">
+            <div class="fc-countdown-number" data-fc-minutes>00</div>
+            <div class="fc-countdown-label">{{ section.settings.timer_label_minutes }}</div>
+          </div>
+          <div class="fc-countdown-box">
+            <div class="fc-countdown-number" data-fc-seconds>00</div>
+            <div class="fc-countdown-label">{{ section.settings.timer_label_seconds }}</div>
+          </div>
+        </div>
+
+        {{- '<!-- Expired message: only rendered if option is on; display toggled by JS -->' -}}
+        {%- if section.settings.timer_show_expired and section.settings.timer_expired_message != blank -%}
+          <div class="fc-timer-expired">{{ section.settings.timer_expired_message }}</div>
+        {%- endif -%}
+
+      </div>
+
+    {%- else -%}
+
+      {%- render 'section-header',
+        subheading: section.settings.subheading,
+        heading: section.settings.title,
+        heading_color: section.settings.heading_color,
+        heading_gradient: section.settings.heading_gradient,
+        content: section.settings.content,
+        link_text: section.settings.link_text,
+        link_url: link_url,
+        heading_tag: section.settings.heading_tag,
+        subheading_position: section.settings.subheading_position
+      -%}
+
+    {%- endif -%}
+
+    <div class="{% if section.settings.show_progress_bar %}scrollable-with-controls{% else %}floating-controls-container{% endif %}">
+      {%- assign scroll_area_id = 'scroll-area-' | append: section.id -%}
+
+      <scroll-carousel selector="product-card" id="{{ scroll_area_id }}" class="scroll-area bleed {% if section.settings.products_count > section.settings.products_per_row_desktop %}is-scrollable{% endif %}">
+        <reveal-items selector=".product-list > *">
+          <product-list class="product-list">
+            {%- assign products = section.settings.products | default: section.settings.collection.products -%}
+
+            {%- for product in products limit: section.settings.products_count -%}
+              {%- render 'product-card',
+                product: product,
+                stacked: section.settings.stack_products,
+                position: forloop.index,
+                background: section.settings.product_card_background,
+                text_color: section.settings.product_card_text_color,
+                show_badges: true
+              -%}
+            {%- else -%}
+              {%- for i in (1..section.settings.products_count) -%}
+                {%- capture placeholder_image -%}product-{% cycle '1', '2', '3', '4', '5', '6' %}{%- endcapture -%}
+                {%- render 'product-card-placeholder',
+                  stacked: section.settings.stack_products,
+                  placeholder_image: placeholder_image,
+                  background: section.settings.product_card_background,
+                  text_color: section.settings.product_card_text_color,
+                  text_alignment: settings.product_info_alignment
+                -%}
+              {%- endfor -%}
+            {%- endfor -%}
+          </product-list>
+        </reveal-items>
+      </scroll-carousel>
+
+      {%- if section.settings.stack_products == false -%}
+        {%- if section.settings.show_progress_bar -%}
+          {%- assign default_progress = section.settings.products_per_row_desktop | times: 1.0 | divided_by: section.settings.products_count -%}
+          {%- render 'scrollbar', observes: scroll_area_id, default_progress: default_progress, show_buttons: true -%}
+        {%- else -%}
+          <button is="prev-button" class="circle-button circle-button--lg circle-button--fill border group" aria-controls="{{ scroll_area_id }}" disabled>
+            <span class="sr-only">{{ 'general.accessibility.previous' | t }}</span>
+            <span class="animated-arrow animated-arrow--reverse"></span>
+          </button>
+
+          <button is="next-button" class="circle-button circle-button--lg circle-button--fill border group" aria-controls="{{ scroll_area_id }}">
+            <span class="sr-only">{{ 'general.accessibility.next' | t }}</span>
+            <span class="animated-arrow"></span>
+          </button>
+        {%- endif -%}
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{%- if section.settings.show_timer -%}
+<script>
+(function() {
+  var section = document.getElementById('shopify-section-{{ section.id }}');
+  if (!section) return;
+
+  var timer = section.querySelector('.fc-countdown');
+  if (!timer) return;
+
+  var endDate = timer.dataset.endDate;
+  var endTime = timer.dataset.endTime || '23:59:59';
+
+  /* No end date configured — hide timer silently */
+  if (!endDate || endDate.trim() === '') {
+    timer.style.display = 'none';
+    return;
+  }
+
+  var endDateTime = new Date(endDate + 'T' + endTime).getTime();
+
+  /* Invalid date guard */
+  if (isNaN(endDateTime)) {
+    timer.style.display = 'none';
+    return;
+  }
+
+  var daysEl    = timer.querySelector('[data-fc-days]');
+  var hoursEl   = timer.querySelector('[data-fc-hours]');
+  var minutesEl = timer.querySelector('[data-fc-minutes]');
+  var secondsEl = timer.querySelector('[data-fc-seconds]');
+  var expiredEl = section.querySelector('.fc-timer-expired');
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  function showExpired() {
+    /* Zero out the boxes */
+    daysEl.textContent = hoursEl.textContent = minutesEl.textContent = secondsEl.textContent = '00';
+    /* Hide the timer boxes */
+    timer.style.display = 'none';
+    /* Show expired message only if the element was rendered */
+    if (expiredEl) {
+      expiredEl.style.display = 'block';
+    }
+  }
+
+  function update() {
+    var dist = endDateTime - Date.now();
+    if (dist <= 0) {
+      showExpired();
+      clearInterval(intervalId);
+      return;
+    }
+    daysEl.textContent    = pad(Math.floor(dist / 86400000));
+    hoursEl.textContent   = pad(Math.floor((dist % 86400000) / 3600000));
+    minutesEl.textContent = pad(Math.floor((dist % 3600000) / 60000));
+    secondsEl.textContent = pad(Math.floor((dist % 60000) / 1000));
+  }
+
+  /* Run immediately, then every second */
+  update();
+  var intervalId = setInterval(update, 1000);
+})();
+</script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Featured collection",
+  "class": "shopify-section--featured-collection",
+  "tag": "section",
+  "disabled_on": {
+    "templates": ["password"],
+    "groups": ["header", "custom.overlay"]
+  },
+  "settings": [
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "product_list",
+      "id": "products",
+      "label": "Products",
+      "info": "Replaces collection when selected."
+    },
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "Full width",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "stack_products",
+      "label": "Stack products",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_progress_bar",
+      "label": "Show carousel progress bar",
+      "default": false,
+      "visible_if": "{{ section.settings.stack_products == false }}"
+    },
+    {
+      "type": "range",
+      "id": "products_count",
+      "min": 2,
+      "max": 50,
+      "label": "Products to show",
+      "default": 6
+    },
+    {
+      "type": "select",
+      "id": "products_per_row_mobile",
+      "label": "Products per row (mobile)",
+      "options": [
+        { "value": "1", "label": "1" },
+        { "value": "2", "label": "2" }
+      ],
+      "default": "2"
+    },
+    {
+      "type": "range",
+      "id": "products_per_row_desktop",
+      "min": 2,
+      "max": 5,
+      "label": "Products per row (desktop)",
+      "default": 3
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "default": "Featured collection"
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "Heading tag",
+      "options": [
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" },
+        { "value": "h4", "label": "H4" }
+      ],
+      "default": "h2"
+    },
+    {
+      "type": "select",
+      "id": "subheading_position",
+      "label": "Subheading position",
+      "options": [
+        { "value": "above", "label": "Above heading" },
+        { "value": "below", "label": "Below heading" }
+      ],
+      "default": "below"
+    },
+    {
+      "type": "richtext",
+      "id": "content",
+      "label": "Content"
+    },
+    {
+      "type": "url",
+      "id": "link_url",
+      "label": "Link URL",
+      "info": "Default to collection URL."
+    },
+    {
+      "type": "text",
+      "id": "link_text",
+      "label": "Link text",
+      "default": "View all"
+    },
+    {
+      "type": "header",
+      "content": "Countdown Timer"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_timer",
+      "label": "Show countdown timer",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "timer_end_date",
+      "label": "End date",
+      "default": "2025-12-31",
+      "info": "Format: YYYY-MM-DD",
+      "visible_if": "{{ section.settings.show_timer == true }}"
+    },
+    {
+      "type": "text",
+      "id": "timer_end_time",
+      "label": "End time",
+      "default": "23:59:59",
+      "info": "Format: HH:MM:SS (24-hour)",
+      "visible_if": "{{ section.settings.show_timer == true }}"
+    },
+    {
+      "type": "text",
+      "id": "timer_label_days",
+      "label": "Days label",
+      "default": "Days",
+      "visible_if": "{{ section.settings.show_timer == true }}"
+    },
+    {
+      "type": "text",
+      "id": "timer_label_hours",
+      "label": "Hours label",
+      "default": "Hours",
+      "visible_if": "{{ section.settings.show_timer == true }}"
+    },
+    {
+      "type": "text",
+      "id": "timer_label_minutes",
+      "label": "Minutes label",
+      "default": "Minutes",
+      "visible_if": "{{ section.settings.show_timer == true }}"
+    },
+    {
+      "type": "text",
+      "id": "timer_label_seconds",
+      "label": "Seconds label",
+      "default": "Seconds",
+      "visible_if": "{{ section.settings.show_timer == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Timer — Box Style",
+      "visible_if": "{{ section.settings.show_timer == true }}"
+    },
+    {
+      "type": "color",
+      "id": "timer_box_bg",
+      "label": "Box background",
+      "default": "#000000",
+      "visible_if": "{{ section.settings.show_timer == true }}"
+    },
+    {
+      "type": "color",
+      "id": "timer_box_text",
+      "label": "Box text color",
+      "default": "#ffffff",
+      "visible_if": "{{ section.settings.show_timer == true }}"
+    },
+    {
+      "type": "range",
+      "id": "timer_box_radius",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "label": "Box corner radius",
+      "default": 8,
+      "visible_if": "{{ section.settings.show_timer == true }}"
+    },
+    {
+      "type": "range",
+      "id": "timer_box_width",
+      "min": 50,
+      "max": 140,
+      "step": 5,
+      "unit": "px",
+      "label": "Box min-width",
+      "default": 75,
+      "visible_if": "{{ section.settings.show_timer == true }}"
+    },
+    {
+      "type": "range",
+      "id": "timer_box_padding_v",
+      "min": 6,
+      "max": 36,
+      "step": 2,
+      "unit": "px",
+      "label": "Box padding (vertical)",
+      "default": 12,
+      "visible_if": "{{ section.settings.show_timer == true }}"
+    },
+    {
+      "type": "range",
+      "id": "timer_box_padding_h",
+      "min": 6,
+      "max": 36,
+      "step": 2,
+      "unit": "px",
+      "label": "Box padding (horizontal)",
+      "default": 12,
+      "visible_if": "{{ section.settings.show_timer == true }}"
+    },
+    {
+      "type": "range",
+      "id": "timer_box_gap",
+      "min": 4,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "label": "Gap between boxes",
+      "default": 8,
+      "visible_if": "{{ section.settings.show_timer == true }}"
+    },
+    {
+      "type": "range",
+      "id": "timer_number_size",
+      "min": 18,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "label": "Number font size",
+      "default": 30,
+      "visible_if": "{{ section.settings.show_timer == true }}"
+    },
+    {
+      "type": "range",
+      "id": "timer_label_size",
+      "min": 9,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Label font size",
+      "default": 12,
+      "visible_if": "{{ section.settings.show_timer == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Timer — Expired Message",
+      "visible_if": "{{ section.settings.show_timer == true }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "timer_show_expired",
+      "label": "Show expired message",
+      "default": true,
+      "visible_if": "{{ section.settings.show_timer == true }}"
+    },
+    {
+      "type": "text",
+      "id": "timer_expired_message",
+      "label": "Expired message text",
+      "default": "This deal has expired",
+      "visible_if": "{{ section.settings.show_timer == true }}"
+    },
+    {
+      "type": "color",
+      "id": "timer_expired_color",
+      "label": "Expired message color",
+      "default": "#cc0000",
+      "visible_if": "{{ section.settings.show_timer == true }}"
+    },
+    {
+      "type": "range",
+      "id": "timer_expired_size",
+      "min": 12,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Expired message size",
+      "default": 16,
+      "visible_if": "{{ section.settings.show_timer == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Colors",
+      "info": "Gradient replaces solid colors when set."
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background"
+    },
+    {
+      "type": "color_background",
+      "id": "background_gradient",
+      "label": "Background gradient"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color"
+    },
+    {
+      "type": "color_background",
+      "id": "heading_gradient",
+      "label": "Heading gradient"
+    },
+    {
+      "type": "color",
+      "id": "product_card_background",
+      "label": "Product card background"
+    },
+    {
+      "type": "color",
+      "id": "product_card_text_color",
+      "label": "Product card text"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Featured collection",
+      "category": "Collections"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,650 @@
+<div class="container">
+  {%- if cart.item_count == 0 -%}
+    <div class="empty-state">
+      <div class="empty-state__icon-wrapper">
+        {%- render 'icon' with 'cart', width: 32, height: 32, stroke_width: 1 -%}
+        <span class="count-bubble count-bubble--lg">0</span>
+      </div>
+
+      <div class="prose">
+        <p class="h4">{{ 'cart.general.empty' | t }}</p>
+
+        {%- assign button_content = 'cart.general.continue_shopping' | t -%}
+        {%- render 'button', href: settings.cart_empty_button_link, size: 'xl', content: button_content -%}
+      </div>
+    </div>
+  {%- else -%}
+    <div class="page-spacer">
+      <div class="cart">
+        <div class="cart-header">
+          <h1 class="h2">{{ 'cart.general.title' | t }}</h1>
+
+          {%- if settings.cart_show_free_shipping_threshold -%}
+            {%- render 'free-shipping-bar' -%}
+          {%- endif -%}
+        </div>
+
+        <div class="cart-order">
+          <div class="cart-order__summary">
+            <table class="order-summary">
+              <thead class="order-summary__header">
+                <tr>
+                  <th>{{ 'customer.order.product' | t }}</th>
+                  <th class="w-0">{{ 'customer.order.quantity' | t }}</th>
+                  <th class="text-end cqs-col--total">{{ 'customer.order.total' | t }}</th>
+                </tr>
+              </thead>
+
+              <tbody class="order-summary__body" id="cqs-tbody">
+                {%- for line_item in cart.items -%}
+                  {%- liquid
+                    assign max_quantity = 9999
+                    if line_item.variant.quantity_rule.max != nil
+                      assign max_quantity = max_quantity | at_most: line_item.variant.quantity_rule.max
+                    endif
+                    if line_item.variant.inventory_management == 'shopify' and line_item.variant.inventory_policy == 'deny'
+                      assign max_quantity = max_quantity | at_most: line_item.variant.inventory_quantity
+                    endif
+                    assign cqs_min  = line_item.variant.quantity_rule.min  | default: 1
+                    assign cqs_step = line_item.variant.quantity_rule.increment | default: 1
+                  -%}
+
+                  <tr data-line-key="{{ line_item.key }}">
+
+                    {%- comment -%} Product cell — theme's native qty hidden via CSS on mobile {%- endcomment -%}
+                    <td class="cqs-product-cell">
+                      {%- render 'line-item', line_item: line_item -%}
+                    </td>
+
+                    {%- comment -%} Quantity cell — visible on all breakpoints {%- endcomment -%}
+                    <td class="align-center text-center text-subdued cqs-qty-cell">
+                      <div class="cqs-wrap">
+                        <div class="cqs"
+                             data-line-key="{{ line_item.key }}"
+                             data-min="{{ cqs_min }}"
+                             data-max="{{ max_quantity }}"
+                             data-step="{{ cqs_step }}"
+                             data-unit-price="{{ line_item.price }}">
+                          <button type="button" class="cqs-btn cqs-dec" aria-label="Decrease quantity">&#8722;</button>
+                          <input  type="text"
+                                  inputmode="numeric"
+                                  class="cqs-inp"
+                                  value="{{ line_item.quantity }}"
+                                  aria-label="Quantity">
+                          <button type="button" class="cqs-btn cqs-inc" aria-label="Increase quantity">&#43;</button>
+                        </div>
+                        <span style="display:block;margin-top:4px;">
+                          <a href="{{ line_item.url_to_remove }}"
+                             class="link text-xs"
+                             aria-label="{{ 'cart.order.remove_with_title' | t: title: line_item.title | escape }}">
+                            {{- 'cart.order.remove' | t -}}
+                          </a>
+                        </span>
+                      </div>
+                    </td>
+
+                    {%- comment -%} Total — hidden on mobile {%- endcomment -%}
+                    <td class="cqs-col--total align-center text-subdued text-end cqs-line-price"
+                        data-line-key="{{ line_item.key }}">
+                      {{ line_item.final_line_price | money }}
+                    </td>
+                  </tr>
+                {%- endfor -%}
+              </tbody>
+            </table>
+
+            {%- if section.settings.show_shipping_estimator and cart.requires_shipping -%}
+              {%- assign accordion_title = 'cart.shipping_estimator.estimate_shipping' | t -%}
+              {%- capture accordion_content -%}{%- render 'shipping-estimator' -%}{%- endcapture -%}
+              {%- render 'accordion', title: accordion_title, icon: 'picto-box', content: accordion_content, size: 'lg' -%}
+            {%- endif -%}
+          </div>
+
+          <safe-sticky class="cart-order__recap v-stack gap-6">
+            <form action="{{ routes.cart_url }}" method="POST" class="cart-form rounded">
+              {%- for block in section.blocks -%}
+                {%- case block.type -%}
+                  {%- when '@app' -%}
+                    {%- render block -%}
+
+                  {%- when 'totals' -%}
+                    <div class="cart-form__totals v-stack gap-2" {{ block.shopify_attributes }}>
+                      {%- if section.settings.allow_discount_application or cart.cart_level_discount_applications.size > 0 -%}
+                        <div class="v-stack gap-2.5">
+                          {%- if section.settings.allow_discount_application -%}
+                            {%- render 'cart-discount' -%}
+                          {%- endif -%}
+                          {%- if cart.cart_level_discount_applications.size > 0 -%}
+                            <div class="h-stack gap-2">
+                              {%- for discount_application in cart.cart_level_discount_applications -%}
+                                <div class="h-stack gap-4 justify-between">
+                                  <div class="badge">
+                                    {%- render 'icon' with 'discount' -%} {{ discount_application.title }} (-{{ discount_application.total_allocated_amount | money }})
+                                    {%- if section.settings.allow_discount_application and discount_application.type != '' -%}
+                                      <cart-discount-remove-button discount-code="{{ discount_application.title | escape }}" class="h-stack align-center">
+                                        <button type="button">{%- render 'icon' with 'delete', width: 8, stroke_width: 3 -%}</button>
+                                      </cart-discount-remove-button>
+                                    {%- endif -%}
+                                  </div>
+                                </div>
+                              {%- endfor -%}
+                            </div>
+                          {%- endif -%}
+                        </div>
+                      {%- endif -%}
+
+                      {%- if block.settings.show_order_weight -%}
+                        <div class="h-stack gap-4 justify-between">
+                          <span class="text-subdued">{{ 'cart.general.weight' | t }}</span>
+                          <span class="text-subdued">{{ cart.total_weight | weight_with_unit }}</span>
+                        </div>
+                      {%- endif -%}
+
+                      <div class="h-stack gap-4 justify-between">
+                        <span class="text-subdued">{{ 'cart.general.subtotal' | t }}</span>
+                        <span class="text-subdued" id="cqs-subtotal">{{ cart.items_subtotal_price | money }}</span>
+                      </div>
+
+                      <div class="h-stack gap-4 justify-between">
+                        <span class="h5">{{ 'cart.general.total' | t }}</span>
+                        <span class="h5" id="cqs-total">{{- cart.total_price | money_with_currency -}}</span>
+                      </div>
+
+                      {%- if block.settings.show_shipping_text -%}
+                        {%- if cart.taxes_included and shop.shipping_policy.body != blank -%}
+                          <span class="text-subdued text-sm">{{ 'cart.general.taxes_included_and_shipping_policy_html' | t: link: shop.shipping_policy.url }}</span>
+                        {%- elsif cart.taxes_included -%}
+                          <span class="text-subdued text-sm">{{ 'cart.general.taxes_included_but_shipping_at_checkout' | t }}</span>
+                        {%- elsif shop.shipping_policy.body != blank -%}
+                          <span class="text-subdued text-sm">{{ 'cart.general.taxes_and_shipping_policy_at_checkout_html' | t: link: shop.shipping_policy.url }}</span>
+                        {%- else -%}
+                          <span class="text-subdued text-sm">{{ 'cart.general.taxes_and_shipping_at_checkout' | t }}</span>
+                        {%- endif -%}
+                      {%- endif -%}
+                    </div>
+
+                  {%- when 'cart_note' -%}
+                    <cart-note class="cart-form__note block" {{ block.shopify_attributes }}>
+                      {%- assign order_note = 'cart.general.order_note' | t -%}
+                      {%- render 'input', name: 'note', multiline: 3, label: order_note, value: cart.note, maxlength: block.settings.maxlength -%}
+                    </cart-note>
+
+                  {%- when 'text' -%}
+                    {%- if block.settings.content != blank -%}
+                      <div class="prose text-subdued" {{ block.shopify_attributes }}>
+                        {{- block.settings.content -}}
+                      </div>
+                    {%- endif -%}
+
+                  {%- when 'offer' -%}
+                    {%- assign previous_block_index = forloop.index0 | minus: 1 -%}
+                    {%- assign next_block_index     = forloop.index0 | plus: 1 -%}
+                    {%- if section.blocks[next_block_index].type == 'offer' -%}<div class="v-stack gap-4">{%- endif -%}
+                    {%- render 'offer', block: block -%}
+                    {%- if section.blocks[previous_block_index].type == 'offer' -%}</div>{%- endif -%}
+
+                  {%- when 'accelerated_buttons' -%}
+                    {% if additional_checkout_buttons %}
+                      <div class="additional-checkout-buttons additional-checkout-buttons--vertical" {{ block.shopify_attributes }}>
+                        {{- content_for_additional_checkout_buttons -}}
+                      </div>
+                    {% endif %}
+
+                  {%- when 'checkout_button' -%}
+                    {%- assign checkout_button = 'cart.general.checkout' | t -%}
+                    {%- render 'button', type: 'submit', icon: 'picto-lock', content: checkout_button, size: 'xl', name: 'checkout', stretch: true, block: block -%}
+                {%- endcase -%}
+              {%- endfor -%}
+            </form>
+
+            {%- if section.settings.show_payment_icons and shop.enabled_payment_types.size > 0 -%}
+              <div class="v-stack gap-4">
+                <span class="text-xs text-subdued text-center">{{ 'cart.general.we_accept' | t }}</span>
+                <ul class="h-stack gap-2 wrap justify-center">
+                  {%- for type in shop.enabled_payment_types -%}
+                    <li class="contents">{{ type | payment_type_svg_tag }}</li>
+                  {%- endfor -%}
+                </ul>
+              </div>
+            {%- endif -%}
+          </safe-sticky>
+        </div>
+      </div>
+    </div>
+  {%- endif -%}
+</div>
+
+{%- comment -%} Toast notification for stock limits {%- endcomment -%}
+<div id="cqs-toast" role="alert" aria-live="assertive"></div>
+
+<style>
+/* ────────────────────────────────────────────
+   Mobile layout: hide Total column, suppress
+   theme's native quantity from line-item snippet
+   ──────────────────────────────────────────── */
+@media (max-width: 639px) {
+  /* Hide the Total column on mobile */
+  .cqs-col--total { display: none !important; }
+
+  /* Hide the theme's native quantity display rendered by the line-item snippet.
+     Covers common class patterns across Shopify themes (Impulse, Prestige, Dawn,
+     Horizon, Impact, etc.). If the stepper still doubles on your theme, inspect
+     the element and add its class below.                                          */
+  .cqs-product-cell .quantity-selector,
+  .cqs-product-cell .quantity-wrapper,
+  .cqs-product-cell .line-item__quantity,
+  .cqs-product-cell .line-item__quantity-wrapper,
+  .cqs-product-cell [class*="quantity-input"],
+  .cqs-product-cell .product-quantity,
+  .cqs-product-cell input[name^="updates"],
+  .cqs-product-cell input[type="number"],
+  .cqs-product-cell .qty,
+  .cqs-product-cell .qty-selector { display: none !important; }
+}
+
+/* ────────────────────────────────────────────
+   Quantity cell — vertical centering at all sizes
+   ──────────────────────────────────────────── */
+.cqs-qty-cell {
+  vertical-align: middle;
+  padding-left: 8px !important;
+  padding-right: 4px !important;
+}
+
+.cqs-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ────────────────────────────────────────────
+   Stepper widget
+   ──────────────────────────────────────────── */
+.cqs {
+  display: inline-flex;
+  align-items: stretch;
+  height: 36px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.cqs > .cqs-btn {
+  all: unset !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 32px !important;
+  min-width: 32px !important;
+  height: 100% !important;
+  font-size: 20px !important;
+  line-height: 1 !important;
+  font-weight: 300 !important;
+  font-family: Arial, sans-serif !important;
+  color: #333 !important;
+  background: #fff !important;
+  cursor: pointer !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  transition: background 0.12s !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  pointer-events: auto !important;
+}
+
+.cqs > .cqs-btn:hover  { background: #f0f0f0 !important; }
+.cqs > .cqs-btn:active { background: #e4e4e4 !important; }
+
+/* ── Only the + button ever shows disabled (at stock max).
+      The − button is NEVER disabled. ── */
+.cqs > .cqs-inc[disabled] {
+  opacity: 0.28 !important;
+  cursor: not-allowed !important;
+  background: #fff !important;
+  pointer-events: none !important;
+}
+
+.cqs > .cqs-dec { border-right: 1px solid #ccc !important; }
+.cqs > .cqs-inc { border-left:  1px solid #ccc !important; }
+
+.cqs > .cqs-inp {
+  all: unset;
+  box-sizing: border-box;
+  width: 44px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+  color: #222;
+  background: transparent;
+  border: none;
+  padding: 0;
+  -moz-appearance: textfield;
+}
+
+.cqs > .cqs-inp:focus {
+  outline: 2px solid #aaa;
+  outline-offset: -2px;
+  background: #fafafa;
+}
+
+/* ────────────────────────────────────────────
+   Loading shimmer
+   ──────────────────────────────────────────── */
+.cqs-line-price.loading,
+#cqs-subtotal.loading,
+#cqs-total.loading {
+  opacity: 0.4;
+  transition: opacity 0.2s;
+}
+
+/* ────────────────────────────────────────────
+   Toast notification
+   ──────────────────────────────────────────── */
+#cqs-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  background: #1a1a1a;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 10px 20px;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  z-index: 9999;
+  max-width: 90vw;
+  white-space: normal;
+  text-align: center;
+}
+
+#cqs-toast.cqs-toast--visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+</style>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ── Money formatter ── */
+  var moneyFormat = {{ shop.money_format | json }};
+
+  function formatMoney(cents) {
+    var amount = (cents / 100).toFixed(2);
+    return moneyFormat
+      .replace(/\{\{\s*amount\s*\}\}/,                    amount)
+      .replace(/\{\{\s*amount_with_comma_separator\s*\}\}/, amount.replace('.', ','))
+      .replace(/\{\{\s*amount_no_decimals\s*\}\}/,         Math.round(cents / 100))
+      .replace(/\{\{\s*amount_no_decimals_with_comma_separator\s*\}\}/, Math.round(cents / 100));
+  }
+
+  /* ── Toast ── */
+  var toastTimer = null;
+  var toastEl    = document.getElementById('cqs-toast');
+
+  function showToast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('cqs-toast--visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toastEl.classList.remove('cqs-toast--visible');
+    }, 3000);
+  }
+
+  /* ── Cart API ── */
+  function updateCart(lineKey, newQty, stepperEl) {
+    var priceCell  = document.querySelector('.cqs-line-price[data-line-key="' + lineKey + '"]');
+    var subtotalEl = document.getElementById('cqs-subtotal');
+    var totalEl    = document.getElementById('cqs-total');
+
+    if (priceCell)  priceCell.classList.add('loading');
+    if (subtotalEl) subtotalEl.classList.add('loading');
+    if (totalEl)    totalEl.classList.add('loading');
+
+    /* Only disable + during request; − stays usable */
+    var incBtn = stepperEl.querySelector('.cqs-inc');
+    if (incBtn) incBtn.disabled = true;
+
+    fetch('/cart/change.js', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body:    JSON.stringify({ id: lineKey, quantity: newQty })
+    })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (cart) {
+      var item = cart.items.find(function (i) { return i.key === lineKey; });
+
+      /* Update line price */
+      if (priceCell) {
+        priceCell.classList.remove('loading');
+        priceCell.textContent = item ? formatMoney(item.final_line_price) : '';
+      }
+
+      /* Remove row if qty hit 0 */
+      if (!item || item.quantity === 0) {
+        var row = document.querySelector('tr[data-line-key="' + lineKey + '"]');
+        if (row) row.remove();
+        if (cart.item_count === 0) { window.location.reload(); return; }
+      }
+
+      /* Subtotal & total */
+      if (subtotalEl) { subtotalEl.classList.remove('loading'); subtotalEl.textContent = formatMoney(cart.items_subtotal_price); }
+      if (totalEl)    { totalEl.classList.remove('loading');    totalEl.textContent = formatMoney(cart.total_price) + ' ' + cart.currency; }
+
+      /* Sync input and button states */
+      var actualQty = item ? item.quantity : 0;
+      var inp = stepperEl.querySelector('.cqs-inp');
+      var max = parseInt(stepperEl.dataset.max, 10) || 9999;
+
+      /* If Shopify returned less than we asked (inventory race condition) */
+      if (actualQty < newQty) {
+        inp.value = actualQty;
+        showToast('Only ' + actualQty + ' available — quantity updated.');
+      }
+
+      var current = parseInt(inp.value, 10);
+      /* + disabled only at max; − NEVER disabled */
+      stepperEl.querySelector('.cqs-inc').disabled = (current >= max);
+    })
+    .catch(function (err) {
+      console.error('Cart update failed:', err);
+      if (priceCell)  priceCell.classList.remove('loading');
+      if (subtotalEl) subtotalEl.classList.remove('loading');
+      if (totalEl)    totalEl.classList.remove('loading');
+      if (incBtn)     incBtn.disabled = false;
+    });
+  }
+
+  /* ── Wire each stepper ── */
+  document.querySelectorAll('.cqs').forEach(function (cqs) {
+    var lineKey = cqs.dataset.lineKey;
+    var max     = parseInt(cqs.dataset.max,  10) || 9999;
+    var step    = parseInt(cqs.dataset.step, 10) || 1;
+
+    var inp = cqs.querySelector('.cqs-inp');
+    var dec = cqs.querySelector('.cqs-dec');
+    var inc = cqs.querySelector('.cqs-inc');
+
+    function current() { return parseInt(inp.value, 10) || 1; }
+
+    /* Initial state */
+    dec.disabled = false;               /* − is NEVER disabled */
+    inc.disabled = (current() >= max);  /* + disabled only when already at max */
+
+    function applyAndSync(val) {
+      /* Allow 0 — Shopify treats qty=0 as a removal */
+      if (val < 0) val = 0;
+
+      /* Cap at stock max and fire toast — does NOT block the − button */
+      if (val > max) {
+        val = max;
+        showToast('Only ' + max + ' in stock — that\'s the maximum available.');
+      }
+
+      inp.value    = val;
+      dec.disabled = false;          /* − NEVER disabled */
+      inc.disabled = (val >= max);   /* + disabled only at max */
+
+      updateCart(lineKey, val, cqs);
+    }
+
+    dec.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      applyAndSync(current() - step);
+    });
+
+    inc.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      applyAndSync(current() + step);
+    });
+
+    inp.addEventListener('change', function () {
+      applyAndSync(parseInt(inp.value, 10) || 1);
+    });
+  });
+
+}());
+</script>
+
+{% schema %}
+{
+  "name": "Cart",
+  "class": "shopify-section--main-cart",
+  "tag": "section",
+  "blocks": [
+    { "type": "@app" },
+    {
+      "type": "totals",
+      "name": "Totals",
+      "limit": 1,
+      "settings": [
+        { "type": "checkbox", "id": "show_order_weight",  "label": "Show order weight",       "default": false },
+        { "type": "checkbox", "id": "show_shipping_text", "label": "Show shipping/taxes text", "default": true  }
+      ]
+    },
+    {
+      "type": "cart_note",
+      "name": "Cart note",
+      "limit": 1,
+      "settings": [
+        { "type": "number", "id": "max_length", "label": "Maximum number of characters" }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text",
+      "settings": [
+        { "type": "richtext", "id": "content", "label": "Content" }
+      ]
+    },
+    { "type": "checkout_button", "name": "Checkout button", "limit": 1 },
+    {
+      "type": "accelerated_buttons",
+      "name": "Accelerated buttons",
+      "limit": 1,
+      "settings": [
+        { "type": "paragraph", "content": "Configure accelerated payment buttons in your [payment settings](https://www.shopify.com/admin/settings/payments)." }
+      ]
+    },
+    {
+      "type": "offer",
+      "name": "Offer",
+      "limit": 2,
+      "settings": [
+        {
+          "type": "select", "id": "text_alignment", "label": "Text alignment",
+          "options": [{ "value": "start", "label": "Left" }, { "value": "center", "label": "Center" }],
+          "default": "start"
+        },
+        {
+          "type": "select", "id": "icon_position", "label": "Icon position",
+          "options": [{ "value": "aligned", "label": "Aligned horizontally" }, { "value": "stacked", "label": "Stacked" }],
+          "default": "aligned"
+        },
+        {
+          "type": "select", "id": "icon", "label": "Icon",
+          "options": [
+            { "value": "none",              "label": "None" },
+            { "value": "picto-coupon",      "label": "Coupon",           "group": "Shop" },
+            { "value": "picto-percent",     "label": "Percent",          "group": "Shop" },
+            { "value": "picto-gift",        "label": "Gift",             "group": "Shop" },
+            { "value": "picto-star",        "label": "Star",             "group": "Shop" },
+            { "value": "picto-like",        "label": "Like",             "group": "Shop" },
+            { "value": "picto-building",    "label": "Building",         "group": "Shop" },
+            { "value": "picto-love",        "label": "Love",             "group": "Shop" },
+            { "value": "picto-award-gift",  "label": "Award gift",       "group": "Shop" },
+            { "value": "picto-happy",       "label": "Happy",            "group": "Shop" },
+            { "value": "picto-box",         "label": "Box",              "group": "Shipping" },
+            { "value": "picto-pin",         "label": "Pin",              "group": "Shipping" },
+            { "value": "picto-timer",       "label": "Timer",            "group": "Shipping" },
+            { "value": "picto-validation",  "label": "Validation",       "group": "Shipping" },
+            { "value": "picto-truck",       "label": "Truck",            "group": "Shipping" },
+            { "value": "picto-return",      "label": "Return",           "group": "Shipping" },
+            { "value": "picto-earth",       "label": "Earth",            "group": "Shipping" },
+            { "value": "picto-plane",       "label": "Plane",            "group": "Shipping" },
+            { "value": "picto-credit-card", "label": "Credit card",      "group": "Payment & Security" },
+            { "value": "picto-lock",        "label": "Lock",             "group": "Payment & Security" },
+            { "value": "picto-shield",      "label": "Shield",           "group": "Payment & Security" },
+            { "value": "picto-secure-profile","label":"Secure profile",  "group": "Payment & Security" },
+            { "value": "picto-money",       "label": "Money",            "group": "Payment & Security" },
+            { "value": "picto-recycle",     "label": "Recycle",          "group": "Ecology" },
+            { "value": "picto-leaf",        "label": "Leaf",             "group": "Ecology" },
+            { "value": "picto-tree",        "label": "Tree",             "group": "Ecology" },
+            { "value": "picto-mobile-phone","label": "Mobile phone",     "group": "Communication" },
+            { "value": "picto-phone",       "label": "Phone",            "group": "Communication" },
+            { "value": "picto-chat",        "label": "Chat",             "group": "Communication" },
+            { "value": "picto-customer-support","label":"Customer support","group":"Communication" },
+            { "value": "picto-operator",    "label": "Operator",         "group": "Communication" },
+            { "value": "picto-mailbox",     "label": "Mailbox",          "group": "Communication" },
+            { "value": "picto-envelope",    "label": "Envelope",         "group": "Communication" },
+            { "value": "picto-comment",     "label": "Comment",          "group": "Communication" },
+            { "value": "picto-question",    "label": "Question",         "group": "Communication" },
+            { "value": "picto-send",        "label": "Send",             "group": "Communication" },
+            { "value": "picto-at-sign",     "label": "At sign",          "group": "Tech" },
+            { "value": "picto-camera",      "label": "Camera",           "group": "Tech" },
+            { "value": "picto-wifi",        "label": "WiFi",             "group": "Tech" },
+            { "value": "picto-bluetooth",   "label": "Bluetooth",        "group": "Tech" },
+            { "value": "picto-printer",     "label": "Printer",          "group": "Tech" },
+            { "value": "picto-smart-watch", "label": "Smart watch",      "group": "Tech" },
+            { "value": "picto-coffee",      "label": "Coffee",           "group": "Food & Drink" },
+            { "value": "picto-burger",      "label": "Burger",           "group": "Food & Drink" },
+            { "value": "picto-beer",        "label": "Beer",             "group": "Food & Drink" },
+            { "value": "picto-target",      "label": "Target",           "group": "Other" },
+            { "value": "picto-document",    "label": "Document",         "group": "Other" },
+            { "value": "picto-jewelry",     "label": "Jewelry",          "group": "Other" },
+            { "value": "picto-music",       "label": "Music",            "group": "Other" },
+            { "value": "picto-file",        "label": "File",             "group": "Other" },
+            { "value": "picto-mask",        "label": "Mask",             "group": "Other" },
+            { "value": "picto-stop",        "label": "Stop",             "group": "Other" }
+          ],
+          "default": "picto-coupon"
+        },
+        { "type": "image_picker", "id": "custom_icon",  "label": "Custom icon", "info": "240 x 240px .png recommended" },
+        { "type": "range", "id": "icon_width", "min": 20, "max": 100, "step": 4, "unit": "px", "label": "Icon width", "default": 24 },
+        { "type": "text",     "id": "title",   "label": "Heading", "default": "Shipping" },
+        { "type": "richtext", "id": "content", "label": "Content", "default": "<p>Short content about your shipping rates or discounts.</p>" },
+        { "type": "color", "id": "background", "label": "Background" },
+        { "type": "color", "id": "text_color",  "label": "Text" }
+      ]
+    }
+  ],
+  "settings": [
+    { "type": "checkbox", "id": "allow_discount_application", "label": "Allow discount application", "default": false },
+    { "type": "checkbox", "id": "show_shipping_estimator",    "label": "Show shipping estimator",    "default": true  },
+    { "type": "checkbox", "id": "show_payment_icons",         "label": "Show payment icons",         "default": true  }
+  ]
+}
+{% endschema %}

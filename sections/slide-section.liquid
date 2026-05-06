@@ -1,0 +1,245 @@
+<style>
+  .carousel-wrapper-{{ section.id }} {
+    padding: 0 5px; /* Reduced from 10px to 5px */
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  @media screen and (max-width: 768px) {
+    .carousel-wrapper-{{ section.id }} {
+      padding: 0 5px; /* Reduced from 10px to 5px */
+    }
+    .carousel-wrapper-{{ section.id }} .glide__slide {
+      height: 143px !important;
+    }
+  }
+
+  .carousel-wrapper-{{ section.id }} .glide__slide {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #ddd;
+    height: 200px;
+    user-select: none;
+    filter: drop-shadow(4px -3px 5px #dedede);
+  }
+
+  .carousel-wrapper-{{ section.id }} .slide-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .carousel-wrapper-{{ section.id }} .slide-content {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    color: black;
+  }
+
+  .carousel-wrapper-{{ section.id }} .slide-content .subtitle {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .carousel-wrapper-{{ section.id }} .slide-content .title {
+    font-size: 28px;
+    font-weight: 700;
+  }
+
+  .carousel-wrapper-{{ section.id }} .title1 {
+    color: white;
+    font-size: 28px;
+    font-weight: 700;
+  }
+
+  .carousel-wrapper-{{ section.id }} .subtitle1 {
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .carousel-wrapper-{{ section.id }} .slide-content .title span {
+    color: #C40839;
+  }
+
+  .carousel-wrapper-{{ section.id }} .glide__bullets {
+    display: flex;
+    justify-content: center;
+    margin-top: 16px;
+  }
+
+  .carousel-wrapper-{{ section.id }} .glide__bullet {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #ccc;
+    margin: 0 6px;
+    border: none;
+    cursor: pointer;
+  }
+
+  .carousel-wrapper-{{ section.id }} .glide__bullet--active {
+    background-color: #C40839;
+  }
+</style>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@glidejs/glide/dist/css/glide.core.min.css" />
+
+<div class="carousel-wrapper-{{ section.id }}">
+  <div class="glide" id="glide-{{ section.id }}">
+    <div class="glide__track" data-glide-el="track">
+      <ul class="glide__slides">
+        {% for block in section.blocks %}
+          <li class="glide__slide" {{ block.shopify_attributes }}>
+            {% if block.settings.slide_link != blank %}
+              <a href="{{ block.settings.slide_link }}" style="display: block; width: 100%; height: 100%;">
+            {% endif %}
+            
+            {% if block.settings.slide_image != blank %}
+              <img src="{{ block.settings.slide_image | img_url: '760x342', crop: 'center' }}" 
+                   alt="{{ block.settings.slide_image.alt | escape }}" 
+                   class="slide-img" 
+                   loading: "lazy" />
+            {% else %}
+              <div class="slide-img" style="background: #ddd; display: flex; align-items: center; justify-content: center; color: #999; font-size: 16px; font-weight: 500;">
+                {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+              </div>
+            {% endif %}
+
+            {% if block.settings.slide_title != blank or block.settings.slide_subtitle != blank %}
+              <div class="slide-content">
+                {% if block.settings.slide_subtitle != blank %}
+                  <div class="{% if block.settings.text_color == 'white' %}subtitle1{% else %}subtitle{% endif %}">
+                    {{ block.settings.slide_subtitle }}
+                  </div>
+                {% endif %}
+                {% if block.settings.slide_title != blank %}
+                  <div class="{% if block.settings.text_color == 'white' %}title1{% else %}title{% endif %}">
+                    {{ block.settings.slide_title }}
+                  </div>
+                {% endif %}
+              </div>
+            {% endif %}
+
+            {% if block.settings.slide_link != blank %}
+              </a>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+    
+    {% if section.blocks.size > 1 %}
+      <div class="glide__bullets" data-glide-el="controls[nav]">
+        {% for block in section.blocks %}
+          <button class="glide__bullet" data-glide-dir="={{ forloop.index0 }}"></button>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@glidejs/glide/dist/glide.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const glideElement = document.getElementById('glide-{{ section.id }}');
+    if (!glideElement) return;
+
+    const glide{{ section.id | replace: '-', '_' }} = new Glide('#glide-{{ section.id }}', {
+      type: 'carousel',
+      perView: 3,
+      gap: 15, /* Reduced from 20px to 15px */
+      rewind: true,
+      breakpoints: {
+        768: {
+          perView: 1,
+          gap: 10 /* Added gap reduction for mobile */
+        }
+      }
+    });
+
+    glide{{ section.id | replace: '-', '_' }}.mount();
+
+    // Autoplay every 4 seconds (between 3–5s range)
+    setInterval(() => {
+      glide{{ section.id | replace: '-', '_' }}.go('>');
+    }, 4000);
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Image Carousel",
+  "tag": "section",
+  "class": "section-image-carousel",
+  "settings": [],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slide",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "slide_image",
+          "label": "Slide Image",
+          "info": "Recommended: 760x342px for best quality"
+        },
+        {
+          "type": "url",
+          "id": "slide_link",
+          "label": "Slide Link",
+          "info": "Optional: Make slide clickable"
+        },
+        {
+          "type": "text",
+          "id": "slide_title",
+          "label": "Slide Title",
+          "info": "Optional: Main heading text"
+        },
+        {
+          "type": "text",
+          "id": "slide_subtitle",
+          "label": "Slide Subtitle",
+          "info": "Optional: Supporting text above title"
+        },
+        {
+          "type": "select",
+          "id": "text_color",
+          "label": "Text Color",
+          "options": [
+            {
+              "value": "black",
+              "label": "Black"
+            },
+            {
+              "value": "white",
+              "label": "White"
+            }
+          ],
+          "default": "black",
+          "info": "Choose based on image background"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Image Carousel",
+      "blocks": [
+        {
+          "type": "slide"
+        },
+        {
+          "type": "slide"
+        },
+        {
+          "type": "slide"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

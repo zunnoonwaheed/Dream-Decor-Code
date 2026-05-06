@@ -1,0 +1,262 @@
+{{ 'section-cinematic-hero.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign s = section.settings
+  assign uid = section.id
+-%}
+
+<style>
+  #CinematicHero-{{ uid }} {
+    --ink: {{ s.ink_color.rgb | default: '12 12 12' }};
+    --paper: {{ s.paper_color.rgb | default: '244 240 232' }};
+  }
+  #CinematicHero-{{ uid }} .ch-section{
+    position:relative;width:100%;height:calc(100svh - 104px);min-height:640px;
+    overflow:hidden;background:rgb(var(--ink));user-select:none;color:rgb(var(--paper));
+  }
+  #CinematicHero-{{ uid }} .ch-slide{position:absolute;inset:0;opacity:0;transition:opacity 1800ms cubic-bezier(.22,1,.36,1);z-index:1;}
+  #CinematicHero-{{ uid }} .ch-slide.is-active{opacity:1;z-index:2;}
+  #CinematicHero-{{ uid }} .ch-parallax{position:absolute;inset:0;will-change:transform;transition:transform 1400ms cubic-bezier(.22,1,.36,1);}
+  #CinematicHero-{{ uid }} .ch-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+  #CinematicHero-{{ uid }} .ch-slide.is-active .ch-img{animation:ch-kb 9s ease-out forwards;}
+  @keyframes ch-kb{0%{transform:scale(1.02);}100%{transform:scale(1.12);}}
+  #CinematicHero-{{ uid }} .ch-grad-v{position:absolute;inset:0;background:linear-gradient(to bottom,rgb(var(--ink)/.45),transparent,rgb(var(--ink)/.7));}
+  #CinematicHero-{{ uid }} .ch-grad-h{position:absolute;inset:0;background:linear-gradient(to right,rgb(var(--ink)/.35),transparent,rgb(var(--ink)/.35));}
+
+  #CinematicHero-{{ uid }} .ch-frame{position:absolute;inset:1.25rem;pointer-events:none;z-index:6;}
+  @media (min-width:768px){#CinematicHero-{{ uid }} .ch-frame{inset:2rem;}}
+  #CinematicHero-{{ uid }} .ch-frame span{position:absolute;background:rgb(var(--paper)/.55);}
+  #CinematicHero-{{ uid }} .ch-frame .t{top:0;left:0;height:1px;width:0;transition:width 1600ms ease 300ms;}
+  #CinematicHero-{{ uid }} .ch-frame .r{top:0;right:0;width:1px;height:0;transition:height 1600ms ease 700ms;}
+  #CinematicHero-{{ uid }} .ch-frame .b{bottom:0;right:0;height:1px;width:0;transition:width 1600ms ease 1100ms;}
+  #CinematicHero-{{ uid }} .ch-frame .l{bottom:0;left:0;width:1px;height:0;transition:height 1600ms ease 1500ms;}
+  #CinematicHero-{{ uid }}.is-mounted .ch-frame .t,#CinematicHero-{{ uid }}.is-mounted .ch-frame .b{width:100%;}
+  #CinematicHero-{{ uid }}.is-mounted .ch-frame .r,#CinematicHero-{{ uid }}.is-mounted .ch-frame .l{height:100%;}
+
+  #CinematicHero-{{ uid }} .ch-eyebrow{font-family:'Inter',sans-serif;font-size:10px;letter-spacing:.32em;text-transform:uppercase;}
+  #CinematicHero-{{ uid }} .ch-topbar{position:absolute;top:2.5rem;left:0;right:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:0 2.5rem;pointer-events:none;}
+  @media(min-width:768px){#CinematicHero-{{ uid }} .ch-topbar{top:3.5rem;padding:0 5rem;}}
+  #CinematicHero-{{ uid }} .ch-mask{overflow:hidden;}
+  #CinematicHero-{{ uid }} .ch-rise{transform:translateY(120%);transition:transform 1000ms cubic-bezier(.22,1,.36,1);}
+  #CinematicHero-{{ uid }}.is-mounted .ch-rise{transform:translateY(0);}
+  #CinematicHero-{{ uid }} .ch-rise.d1{transition-delay:400ms;}
+  #CinematicHero-{{ uid }} .ch-rise.d2{transition-delay:500ms;}
+  #CinematicHero-{{ uid }} .ch-rise.d3{transition-delay:700ms;}
+  #CinematicHero-{{ uid }} .ch-rise.d4{transition-delay:850ms;transition-duration:1300ms;}
+  #CinematicHero-{{ uid }} .ch-rise.d5{transition-delay:1100ms;transition-duration:1100ms;}
+
+  #CinematicHero-{{ uid }} .ch-center{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;padding:0 1.5rem;text-align:center;}
+  #CinematicHero-{{ uid }} .ch-h1{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:400;color:rgb(var(--paper));font-size:clamp(3.5rem,11vw,9rem);line-height:1.18;text-shadow:0 6px 50px rgba(0,0,0,.55);margin:0;}
+  #CinematicHero-{{ uid }} .ch-h1-wrap{overflow:visible;padding:.22em 0;}
+  #CinematicHero-{{ uid }} .ch-h1.ch-rise{opacity:0;transform:translateY(110%);}
+  #CinematicHero-{{ uid }}.is-mounted .ch-h1.ch-rise{opacity:1;transform:translateY(0);}
+  #CinematicHero-{{ uid }} .ch-cta{display:inline-flex;align-items:center;gap:.75rem;color:rgb(var(--paper));font-size:12px;letter-spacing:.32em;text-transform:uppercase;border:1px solid rgb(var(--paper)/.5);padding:.75rem 1.5rem;text-decoration:none;transition:background 500ms,color 500ms;pointer-events:auto;}
+  #CinematicHero-{{ uid }} .ch-cta:hover{background:rgb(var(--paper));color:rgb(var(--ink));}
+  #CinematicHero-{{ uid }} .ch-cta-wrap{margin-top:1.5rem;overflow:hidden;}
+
+  #CinematicHero-{{ uid }} .ch-label{position:absolute;bottom:4rem;left:3rem;z-index:10;pointer-events:none;}
+  @media(min-width:768px){#CinematicHero-{{ uid }} .ch-label{bottom:6rem;left:6rem;}}
+  #CinematicHero-{{ uid }} .ch-label .chap{color:rgb(var(--paper)/.65);margin-bottom:.5rem;}
+  #CinematicHero-{{ uid }} .ch-label .name{font-family:'Playfair Display',Georgia,serif;color:rgb(var(--paper));font-size:1.875rem;line-height:1;}
+  @media(min-width:768px){#CinematicHero-{{ uid }} .ch-label .name{font-size:3rem;}}
+  #CinematicHero-{{ uid }} .ch-anim-up{animation:ch-up 700ms cubic-bezier(.22,1,.36,1) both;}
+  #CinematicHero-{{ uid }} .ch-anim-up.delay{animation-delay:120ms;}
+  @keyframes ch-up{from{transform:translateY(110%);}to{transform:translateY(0);}}
+
+  #CinematicHero-{{ uid }} .ch-dots{position:absolute;bottom:4rem;right:3rem;z-index:10;display:flex;align-items:center;gap:.75rem;}
+  @media(min-width:768px){#CinematicHero-{{ uid }} .ch-dots{bottom:6rem;right:6rem;}}
+  #CinematicHero-{{ uid }} .ch-dot{background:none;border:0;padding:0;cursor:pointer;}
+  #CinematicHero-{{ uid }} .ch-dot-track{position:relative;display:block;width:2.5rem;height:1px;background:rgb(var(--paper)/.3);overflow:hidden;}
+  #CinematicHero-{{ uid }} .ch-dot-fill{position:absolute;inset:0 auto 0 0;width:0;background:rgb(var(--paper));transition:width 400ms ease;}
+  #CinematicHero-{{ uid }} .ch-dot.is-active .ch-dot-fill{width:100%;transition:width {{ s.autoplay_seconds | default: 5 | times: 1000 }}ms linear;}
+
+  #CinematicHero-{{ uid }} .ch-bottom{position:absolute;bottom:0;left:0;right:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:1.25rem 2.5rem;border-top:1px solid rgb(var(--paper)/.15);}
+  @media(min-width:768px){#CinematicHero-{{ uid }} .ch-bottom{padding:1.25rem 5rem;}}
+  #CinematicHero-{{ uid }} .ch-bottom .item{color:rgb(var(--paper)/.75);display:flex;align-items:center;gap:.75rem;}
+  #CinematicHero-{{ uid }} .ch-bottom .mid{display:none;}
+  @media(min-width:768px){#CinematicHero-{{ uid }} .ch-bottom .mid{display:block;}}
+  #CinematicHero-{{ uid }} .ch-pulse{width:6px;height:6px;border-radius:9999px;background:rgb(var(--paper));animation:ch-pulse 1.6s ease-in-out infinite;}
+  @keyframes ch-pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+</style>
+
+<section
+  id="CinematicHero-{{ uid }}"
+  class="cinematic-hero"
+  data-autoplay="{{ s.autoplay_seconds | default: 5 }}"
+>
+  <div class="ch-section">
+    <!-- Slides -->
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'slide' -%}
+        <div class="ch-slide {% if forloop.first %}is-active{% endif %}" data-slide="{{ forloop.index0 }}" {{ block.shopify_attributes }}>
+          <div class="ch-parallax">
+            {%- if block.settings.image != blank -%}
+              {{ block.settings.image | image_url: width: 2400 | image_tag:
+                  loading: 'eager',
+                  fetchpriority: 'high',
+                  class: 'ch-img',
+                  alt: block.settings.label
+              }}
+            {%- else -%}
+              <img class="ch-img" src="{{ block.settings.image_fallback_url }}" alt="{{ block.settings.label }}" loading="eager">
+            {%- endif -%}
+          </div>
+          <div class="ch-grad-v"></div>
+          <div class="ch-grad-h"></div>
+        </div>
+      {%- endif -%}
+    {%- endfor -%}
+
+    <!-- Animated frame -->
+    <div class="ch-frame">
+      <span class="t"></span><span class="r"></span><span class="b"></span><span class="l"></span>
+    </div>
+
+    <!-- Top bar -->
+    <div class="ch-topbar">
+      <div class="ch-mask"><div class="ch-eyebrow ch-rise d1">{{ s.season_label }}</div></div>
+      <div class="ch-mask" style="display:none;@media (min-width:768px){display:block;}"><div class="ch-eyebrow ch-rise d2">{{ s.volume_label }}</div></div>
+    </div>
+
+    <!-- Centerpiece -->
+    <div class="ch-center">
+      <div class="ch-mask"><div class="ch-eyebrow ch-rise d3" style="opacity:.75;margin-bottom:1.5rem;">{{ s.kicker }}</div></div>
+      <div class="ch-h1-wrap">
+        <h1 class="ch-h1 ch-rise d4">{{ s.heading }}</h1>
+      </div>
+      {%- if s.cta_text != blank -%}
+        <div class="ch-cta-wrap">
+          <a class="ch-cta ch-rise d5" href="{{ s.cta_link | default: '#' }}">
+            {{ s.cta_text }}
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+          </a>
+        </div>
+      {%- endif -%}
+    </div>
+
+    <!-- Slide label (bottom-left) -->
+    <div class="ch-label" data-label>
+      <div class="ch-mask"><div class="ch-eyebrow chap ch-anim-up" data-chap></div></div>
+      <div class="ch-mask"><div class="name ch-anim-up delay" data-name></div></div>
+    </div>
+
+    <!-- Indicators -->
+    <div class="ch-dots" data-dots>
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'slide' -%}
+          <button class="ch-dot {% if forloop.first %}is-active{% endif %}" data-dot="{{ forloop.index0 }}" aria-label="Slide {{ forloop.index }}">
+            <span class="ch-dot-track"><span class="ch-dot-fill"></span></span>
+          </button>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+
+    <!-- Bottom strip -->
+    <div class="ch-bottom">
+      <div class="ch-eyebrow item"><span class="ch-pulse"></span>{{ s.status_text }}</div>
+      <div class="ch-eyebrow mid">{{ s.middle_text }}</div>
+      <div class="ch-eyebrow item">{{ s.right_text }}</div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+  var root = document.getElementById('CinematicHero-{{ uid }}');
+  if(!root) return;
+  var slides = root.querySelectorAll('.ch-slide');
+  var dots = root.querySelectorAll('[data-dot]');
+  var chap = root.querySelector('[data-chap]');
+  var name = root.querySelector('[data-name]');
+  var labels = [
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'slide' -%}
+        { chapter: {{ block.settings.chapter | json }}, label: {{ block.settings.label | json }} }{% unless forloop.last %},{% endunless %}
+      {%- endif -%}
+    {%- endfor -%}
+  ];
+  var idx = 0;
+  var delay = (parseInt(root.dataset.autoplay,10)||5)*1000;
+  var parallaxEls = root.querySelectorAll('.ch-parallax');
+
+  function setActive(i){
+    idx = (i+slides.length)%slides.length;
+    slides.forEach(function(s,k){ s.classList.toggle('is-active', k===idx); });
+    dots.forEach(function(d,k){
+      d.classList.remove('is-active');
+      // force reflow so the fill animation restarts
+      void d.offsetWidth;
+      if(k===idx) d.classList.add('is-active');
+    });
+    if(chap){ chap.textContent = labels[idx].chapter; chap.classList.remove('ch-anim-up'); void chap.offsetWidth; chap.classList.add('ch-anim-up'); }
+    if(name){ name.textContent = labels[idx].label; name.classList.remove('ch-anim-up','delay'); void name.offsetWidth; name.classList.add('ch-anim-up','delay'); }
+  }
+
+  if(labels.length){ setActive(0); }
+  requestAnimationFrame(function(){ root.classList.add('is-mounted'); });
+
+  var timer = setInterval(function(){ setActive(idx+1); }, delay);
+  dots.forEach(function(d,k){
+    d.addEventListener('click', function(){ clearInterval(timer); setActive(k); timer = setInterval(function(){ setActive(idx+1); }, delay); });
+  });
+
+  root.addEventListener('mousemove', function(e){
+    var r = root.getBoundingClientRect();
+    var x = (e.clientX - r.left)/r.width - 0.5;
+    var y = (e.clientY - r.top)/r.height - 0.5;
+    parallaxEls.forEach(function(p){ p.style.transform = 'translate('+(x*-10)+'px,'+(y*-8)+'px)'; });
+  });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Cinematic Hero",
+  "tag": "section",
+  "class": "section-cinematic-hero",
+  "settings": [
+    { "type": "header", "content": "Copy" },
+    { "type": "text", "id": "season_label", "label": "Top-left eyebrow", "default": "Spring / Summer '26" },
+    { "type": "text", "id": "volume_label", "label": "Top-right eyebrow", "default": "CourtClub — Vol. 07" },
+    { "type": "text", "id": "kicker", "label": "Kicker above heading", "default": "— A new chapter —" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Beyond the court." },
+    { "type": "text", "id": "cta_text", "label": "CTA text", "default": "Discover the Collection" },
+    { "type": "url", "id": "cta_link", "label": "CTA link" },
+
+    { "type": "header", "content": "Bottom strip" },
+    { "type": "text", "id": "status_text", "label": "Left", "default": "Now Online" },
+    { "type": "text", "id": "middle_text", "label": "Middle", "default": "Knit in Italy & Portugal" },
+    { "type": "text", "id": "right_text", "label": "Right", "default": "Members-Only · Est. 2023" },
+
+    { "type": "header", "content": "Behaviour" },
+    { "type": "range", "id": "autoplay_seconds", "label": "Autoplay (seconds)", "min": 3, "max": 12, "step": 1, "default": 5 },
+
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "ink_color", "label": "Background (ink)", "default": "#0c0c0c" },
+    { "type": "color", "id": "paper_color", "label": "Foreground (paper)", "default": "#f4f0e8" }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slide",
+      "limit": 8,
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "text", "id": "image_fallback_url", "label": "Fallback image URL (used if no image picked)" },
+        { "type": "text", "id": "chapter", "label": "Chapter", "default": "Chapter I" },
+        { "type": "text", "id": "label", "label": "Label", "default": "Women" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Cinematic Hero",
+      "blocks": [
+        { "type": "slide", "settings": { "chapter": "Chapter I",  "label": "Women",    "image_fallback_url": "hero-women.jpg" } },
+        { "type": "slide", "settings": { "chapter": "Chapter II", "label": "Men",      "image_fallback_url": "hero-men.jpg" } },
+        { "type": "slide", "settings": { "chapter": "Chapter III","label": "Together", "image_fallback_url": "lookbook-court.jpg" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

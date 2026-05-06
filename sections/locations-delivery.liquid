@@ -1,0 +1,184 @@
+{% comment %}
+Section: Delivery & Pickup
+Complete file – corrected schema errors
+{% endcomment %}
+
+<section class="dd-delivery" data-section-id="{{ section.id }}">
+  <div class="dd-wrap">
+
+    {% if section.settings.heading != blank %}
+      <header class="dd-header">
+        <h2>{{ section.settings.heading }}</h2>
+        <p>{{ section.settings.subheading }}</p>
+      </header>
+    {% endif %}
+
+    {%- assign delivery_locations = "Albany|Pittsfield|Greenfield|Northampton|Amherst|Hartford|Meriden|Wallingford|Milford|Bridgeport|Fall River|Providence|Warwick|Taunton|Brockton|Quincy|Boston|Worcester|Waltham|Lynn|Lowell|Lawrence" | split: "|" -%}
+
+    <div class="dd-grid">
+
+      <!-- Locations -->
+      <div class="dd-card">
+        <h3>{{ section.settings.locations_title }}</h3>
+        <p class="dd-muted">{{ section.settings.locations_note }}</p>
+
+        <input
+          type="search"
+          placeholder="{{ section.settings.search_placeholder }}"
+          id="locationSearch-{{ section.id }}"
+          class="dd-search"
+        >
+
+        <ul class="dd-locations" id="locationList-{{ section.id }}">
+          <li class="pickup-badge"><strong>Self Pickup:</strong> Suffield, CT</li>
+          {% for city in delivery_locations %}
+            <li class="location-item">{{ city }} <span>Delivery</span></li>
+          {% endfor %}
+        </ul>
+
+        <p class="dd-foot">{{ section.settings.locations_footer }}</p>
+      </div>
+
+      <!-- Services -->
+      <div class="dd-card">
+        <h3>{{ section.settings.services_title }}</h3>
+        <p class="dd-muted">{{ section.settings.services_note }}</p>
+
+        <div class="service">
+          <h4>Curbside Drop Off</h4>
+          <p>Quick & contactless delivery to your curb.</p>
+          <ul>
+            <li>Setup, assembly & trash removal not included</li>
+            <li>Ideal for DIY customers</li>
+          </ul>
+          <p class="dd-muted">In-stock orders delivered in 7–10 days</p>
+        </div>
+
+        <div class="service">
+          <h4>Premium Delivery</h4>
+          <p>Professional full-service experience.</p>
+          <ul>
+            <li>Appointment confirmation with reminders</li>
+            <li>Unpacked & setup in your preferred space</li>
+          </ul>
+          <p class="dd-muted">In-stock orders delivered in 7–10 days</p>
+        </div>
+
+        <div class="service">
+          <h4>Self Pickup</h4>
+          <p>Available in Suffield, CT.</p>
+          <ul>
+            <li>Bring proper vehicle</li>
+            <li>Loading & assembly handled by customer</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Steps -->
+    <div class="dd-card steps">
+      <h3>{{ section.settings.steps_title }}</h3>
+      <ol>
+        <li>
+          <strong>Place Your Order</strong>
+          <p>Select products online or in-store.</p>
+        </li>
+        <li>
+          <strong>Delivery Notification</strong>
+          <p>You'll receive confirmation before delivery or pickup.</p>
+        </li>
+        <li>
+          <strong>Enjoy Your Products</strong>
+          <p>We deliver & set up (Premium option).</p>
+        </li>
+      </ol>
+    </div>
+
+    <!-- FAQ -->
+    <div class="dd-card">
+      <h3>{{ section.settings.faq_title }}</h3>
+
+      {% for block in section.blocks %}
+        <details>
+          <summary>{{ block.settings.question }}</summary>
+          <div>{{ block.settings.answer }}</div>
+        </details>
+      {% endfor %}
+    </div>
+
+    <p class="bottom-note">{{ section.settings.bottom_note }}</p>
+
+  </div>
+
+  <style>
+    .dd-delivery { padding: 50px 0; }
+    .dd-wrap { width: 90%; max-width: 1100px; margin: auto; }
+    .dd-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+    @media(min-width:900px){ .dd-grid { grid-template-columns: 1fr 1fr; } }
+    .dd-card { background:#f8f8f8; padding:20px; border-radius:12px; }
+    .dd-muted { color:#666; }
+    .dd-search { width:100%; padding:10px; margin:10px 0; border-radius:8px; border:1px solid #ddd; }
+    .dd-locations { list-style:none; padding:0; margin:0; }
+    .location-item { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid #eee; }
+    .location-item span { font-size:12px; background:#eee; padding:4px 8px; border-radius:20px; }
+    .pickup-badge { font-weight:bold; margin-bottom:10px; }
+    .service { margin-bottom:20px; }
+    .steps ol { padding-left:20px; }
+    details summary { cursor:pointer; font-weight:600; }
+    .bottom-note { margin-top:20px; color:#777; font-size:13px; }
+  </style>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function(){
+      var input = document.getElementById("locationSearch-{{ section.id }}");
+      var list = document.getElementById("locationList-{{ section.id }}");
+      var items = list.querySelectorAll(".location-item");
+
+      input.addEventListener("input", function(){
+        var value = this.value.toLowerCase();
+        items.forEach(function(item){
+          item.style.display = item.textContent.toLowerCase().includes(value) ? "" : "none";
+        });
+      });
+    });
+  </script>
+
+</section>
+
+{% schema %}
+{
+  "name": "Delivery & Pickup",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Delivery & Pickup" },
+    { "type": "textarea", "id": "subheading", "label": "Subheading", "default": "Choose the best delivery or pickup option for your home." },
+
+    { "type": "text", "id": "locations_title", "label": "Locations title", "default": "Nearby Delivery Locations" },
+    { "type": "textarea", "id": "locations_note", "label": "Locations note", "default": "We currently deliver to the following cities." },
+    { "type": "text", "id": "search_placeholder", "label": "Search placeholder", "default": "Search your city..." },
+    { "type": "textarea", "id": "locations_footer", "label": "Locations footer", "default": "Delivery availability may vary by product and schedule." },
+
+    { "type": "text", "id": "services_title", "label": "Services title", "default": "Delivery Options" },
+    { "type": "textarea", "id": "services_note", "label": "Services note", "default": "Select the experience that fits your needs." },
+
+    { "type": "text", "id": "steps_title", "label": "Steps title", "default": "How It Works" },
+
+    { "type": "text", "id": "faq_title", "label": "FAQ title", "default": "Frequently Asked Questions" },
+
+    { "type": "textarea", "id": "bottom_note", "label": "Bottom note", "default": "Contact our team if you have questions about delivery timing or pickup availability." }
+  ],
+  "blocks": [
+    {
+      "type": "faq",
+      "name": "FAQ Item",
+      "settings": [
+        { "type": "text", "id": "question", "label": "Question", "default": "Do you offer assembly with premium delivery?" },
+        { "type": "richtext", "id": "answer", "label": "Answer", "default": "<p>Yes. Premium delivery includes unpacking and setup in your preferred space.</p>" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Delivery & Pickup" }
+  ]
+}
+{% endschema %}

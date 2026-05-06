@@ -1,0 +1,295 @@
+<!doctype html>
+
+<html lang="{{ request.locale.iso_code }}" dir="{% render 'direction' %}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, height=device-height, minimum-scale=1.0">
+    <meta name="theme-color" content="{{ settings.header_background }}">
+
+    <title>
+      {% if page_title == blank %}
+        {{ shop.name }}
+      {% else %}
+        {{ page_title }}
+        {% if current_page != 1 %} &ndash; {{ 'general.page' | t: page: current_page }}{% endif %}
+      {% endif %}
+    </title>
+
+    {%- if page_description -%}
+      <meta name="description" content="{{ page_description | escape }}">
+    {%- endif -%}
+
+    {%- comment -%}
+      ==========================================================
+      ✅ SEO: Crawl Budget Protection (Shopify Filters + Variants)
+      IMPORTANT:
+      Shopify theme Liquid does NOT reliably expose query parameters
+      (?filter.*, ?sort_by, ?variant=) to the theme.
+      So "noindex" for filter/variant URLs should be handled via:
+      ✅ templates/robots.txt.liquid (crawl blocking)
+      Canonical stays clean via Shopify default canonical_url.
+      ==========================================================
+    {%- endcomment -%}
+
+    <!-- ✅ Keep only one canonical -->
+    <link rel="canonical" href="{{ canonical_url }}">
+
+    {%- if settings.favicon -%}
+      <link rel="shortcut icon" href="{{ settings.favicon | image_url: width: 96 }}">
+      <link rel="apple-touch-icon" href="{{ settings.favicon | image_url: width: 180 }}">
+    {%- endif -%}
+
+    {%- comment -%} Preconnect: keep minimal to avoid warnings {%- endcomment -%}
+    <link rel="preconnect" href="https://cdn.shopify.com" crossorigin>
+
+    {%- comment -%} Minimal critical CSS (do NOT force global font-family here) {%- endcomment -%}
+    <style>
+      html, body { margin: 0; padding: 0; }
+      body {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+    </style>
+
+    {%- render 'social-meta-tags' -%}
+    {%- render 'microdata-schema' -%}
+    {%- render 'css-variables' -%}
+    {%- render 'js-variables' -%}
+
+    <!-- ✅ Google Tag Manager (HEAD) -->
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-N6XHNSZL');</script>
+    <!-- End Google Tag Manager -->
+
+    {{ content_for_header }}
+
+    {%- comment -%} Theme CSS (keep normal) {%- endcomment -%}
+    {{- 'theme.css' | asset_url | stylesheet_tag: preload: true -}}
+
+    <script type="importmap">
+      {
+        "imports": {
+          "vendor": "{{ 'vendor.min.js' | asset_url }}",
+          "theme": "{{ 'theme.js' | asset_url }}",
+          "photoswipe": "{{ 'photoswipe.min.js' | asset_url }}"
+        }
+      }
+    </script>
+
+    {%- comment -%} Module scripts are deferred automatically {%- endcomment -%}
+    <script type="module" src="{{ 'vendor.min.js' | asset_url }}"></script>
+    <script type="module" src="{{ 'theme.js' | asset_url }}"></script>
+
+    {%- comment -%}
+      DELAYED APPS LOADER
+      - Works only if you TURNED OFF those app embeds in Theme Editor.
+      - Guarded to avoid duplicates if something still injects.
+      NOTE:
+      ✅ GTM is now installed using the official snippet above,
+      so the old "GTM (OPTIONAL) - LOAD LATE" block is REMOVED to avoid duplicates.
+    {%- endcomment -%}
+
+    {%- liquid
+      assign is_home = request.page_type == 'index'
+      assign is_product = request.page_type == 'product'
+      assign is_cart = request.page_type == 'cart'
+      assign should_load_rise = false
+      if is_product or is_cart
+        assign should_load_rise = true
+      endif
+      assign should_load_revy = false
+      if is_product or is_cart
+        assign should_load_revy = true
+      endif
+    -%}
+
+    {% if request.design_mode == false %}
+      <script>
+        (function () {
+          // ---------------- Helpers ----------------
+          function loadScript(src, where) {
+            var s = document.createElement('script');
+            s.src = src;
+            s.async = true;
+            (where || document.head).appendChild(s);
+            return s;
+          }
+
+          function once(fn) {
+            var done = false;
+            return function () {
+              if (done) return;
+              done = true;
+              fn();
+            };
+          }
+
+          function onFirstInteraction(cb) {
+            var handler = once(cb);
+            ['scroll','mousemove','touchstart','keydown','click'].forEach(function(ev){
+              window.addEventListener(ev, handler, { once: true, passive: true });
+            });
+          }
+
+          function alreadyLoaded(match) {
+            var scripts = document.scripts;
+            for (var i=0; i<scripts.length; i++) {
+              var src = scripts[i].src || '';
+              if (!src) continue;
+              if (typeof match === 'string' && src.indexOf(match) !== -1) return true;
+              if (match instanceof RegExp && match.test(src)) return true;
+            }
+            return false;
+          }
+
+          // ============================================================
+          // 2) KLAVIYO - LOAD LATE (15s or interaction)
+          // ============================================================
+          var loadKlaviyo = once(function () {
+            if (alreadyLoaded('static.klaviyo.com/onsite/js/')) return;
+            loadScript('https://static.klaviyo.com/onsite/js/YsQNHz/klaviyo.js?company_id=YsQNHz', document.head);
+          });
+
+          setTimeout(loadKlaviyo, 15000);
+          onFirstInteraction(loadKlaviyo);
+
+          // ============================================================
+          // 3) RISE.AI - ONLY PRODUCT/CART + LOAD LATE
+          // ============================================================
+          var shouldLoadRise = {{ should_load_rise | json }};
+
+          var loadRise = once(function () {
+            if (!shouldLoadRise) return;
+
+            if (!alreadyLoaded('strn.rise-ai.com/?shop=')) {
+              loadScript('https://strn.rise-ai.com/?shop=dream-decor-ma-ct-multi-location.myshopify.com', document.body);
+            }
+            if (!alreadyLoaded('str.rise-ai.com/?shop=')) {
+              loadScript('https://str.rise-ai.com/?shop=dream-decor-ma-ct-multi-location.myshopify.com', document.body);
+            }
+          });
+
+          if (shouldLoadRise) {
+            setTimeout(loadRise, 15000);
+
+            window.addEventListener('scroll', function checkScroll() {
+              var scrollPercentage = (window.scrollY + window.innerHeight) / document.documentElement.scrollHeight;
+              if (scrollPercentage >= 0.5) {
+                loadRise();
+                window.removeEventListener('scroll', checkScroll);
+              }
+            }, { passive: true });
+          }
+
+          // ============================================================
+          // 4) INTERCOM - CLICK TO LOAD (BEST)
+          // ============================================================
+          window.intercomSettings = window.intercomSettings || { app_id: 'ifyqj6k7' };
+
+          var loadIntercom = once(function () {
+            if (alreadyLoaded('widget.intercom.io/widget/')) return;
+            loadScript('https://widget.intercom.io/widget/ifyqj6k7', document.body);
+          });
+
+          setTimeout(loadIntercom, 20000);
+
+          document.addEventListener('click', function(e){
+            var btn = e.target.closest('[data-open-chat]');
+            if (!btn) return;
+            loadIntercom();
+            setTimeout(function(){ if (window.Intercom) window.Intercom('show'); }, 900);
+          });
+
+          // ============================================================
+          // 5) SHOPIFY INBOX CHAT - OPTIONAL (CLICK TO LOAD)
+          // ============================================================
+          var loadInbox = once(function () {
+            if (alreadyLoaded('inbox-chat-loader.js')) return;
+            loadScript('https://cdn.shopify.com/extensions/e8878072-2f6b-4e89-8082-94b04320908d/inbox-1254/assets/inbox-chat-loader.js', document.body);
+          });
+
+          document.addEventListener('click', function(e){
+            var btn = e.target.closest('[data-open-inbox]');
+            if (!btn) return;
+            loadInbox();
+          });
+
+          // ============================================================
+          // 6) REVY BUNDLE - ONLY PRODUCT/CART + LOAD LATE
+          // ============================================================
+          var shouldLoadRevy = {{ should_load_revy | json }};
+
+          var loadRevy = once(function () {
+            if (!shouldLoadRevy) return;
+            if (alreadyLoaded('revy-bundle.min.js')) return;
+            loadScript('https://cdn.shopify.com/extensions/019b704f-1457-7464-92d9-c63ccb5fdaa0/revy-bundle-cli-app-309/assets/revy-bundle.min.js', document.body);
+          });
+
+          if (shouldLoadRevy) {
+            setTimeout(loadRevy, 3000);
+            onFirstInteraction(loadRevy);
+          }
+
+          // ============================================================
+          // 7) SNAPFINANCE SDK - ONLY PRODUCT/CART + LOAD LATE
+          // ============================================================
+          var loadSnap = once(function () {
+            if (alreadyLoaded('js.snapfinance.com/v2/snap-sdk.js')) return;
+            loadScript('https://js.snapfinance.com/v2/snap-sdk.js?shop=dream-decor-ma-ct-multi-location.myshopify.com', document.body);
+          });
+
+          var isHome = {{ is_home | json }};
+
+          if (!isHome) {
+            setTimeout(loadSnap, 5000);
+            onFirstInteraction(loadSnap);
+          }
+
+        })();
+      </script>
+    {% endif %}
+  </head>
+
+  <body class="{% if settings.zoom_image_on_hover %}zoom-image--enabled{% endif %}">
+    <!-- ✅ Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-N6XHNSZL"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
+
+    {%- render 'shadow-dom-templates' -%}
+
+    <a href="#main" class="skip-to-content sr-only">{{ 'general.accessibility.skip_to_content' | t }}</a>
+
+    <div class="sr-only" role="status" aria-live="polite" aria-atomic="true">
+      <span id="status-announcement"></span>
+    </div>
+
+    <div class="sr-only" role="alert" aria-live="assertive" aria-atomic="true">
+      <span id="error-announcement"></span>
+    </div>
+
+    {%- if request.page_type != 'password' -%}
+      {%- sections 'header-group' -%}
+      {%- sections 'overlay-group' -%}
+
+      {%- if settings.cart_type == 'popover' -%}
+        <cart-notification-drawer open-from="bottom" class="quick-buy-drawer drawer"></cart-notification-drawer>
+      {%- endif -%}
+    {%- endif -%}
+
+    {%- if request.page_type == 'customers/account' or request.page_type == 'customers/order' or request.page_type == 'customers/addresses' -%}
+      {%- section 'account-banner' -%}
+    {%- endif -%}
+
+    <main role="main" id="main" class="anchor">
+      {{ content_for_layout }}
+
+      {%- if request.page_type != 'password' -%}
+        {%- sections 'footer-group' -%}
+      {%- endif -%}
+    </main>
+  </body>
+</html>

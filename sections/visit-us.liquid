@@ -1,0 +1,280 @@
+<section class="vh-visit-section
+  {% if section.settings.remove_horizontal_spacing %}
+    vh-visit-section--wide
+  {% else %}
+    vh-visit-section--padded
+  {% endif %}
+">
+  <div class="vh-visit-inner">
+
+    <!-- LEFT IMAGE / LOGO -->
+    <div class="vh-visit-left">
+      {% if section.settings.image != blank %}
+        <img
+          src="{{ section.settings.image | image_url: width: 600 }}"
+          alt="{{ section.settings.image.alt | escape }}"
+          loading="lazy"
+          class="vh-visit-image"
+        >
+      {% endif %}
+    </div>
+
+    <!-- RIGHT CONTENT -->
+    <div class="vh-visit-right">
+      <h2 class="vh-visit-heading" style="color: {{ section.settings.heading_text_color }}">{{ section.settings.heading }}</h2>
+
+      <!-- Address -->
+      <div class="vh-visit-row">
+        <span class="vh-visit-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 21s-6-6.2-6-11a6 6 0 0 1 12 0c0 4.8-6 11-6 11z"></path>
+            <circle cx="12" cy="10" r="2.6"></circle>
+          </svg>
+        </span>
+        <span class="vh-visit-text" style="color: {{ section.settings.text_color }}">{{ section.settings.address }}</span>
+      </div>
+
+      <!-- Phone -->
+      <div class="vh-visit-row">
+        <span class="vh-visit-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 4l3-2 3 4-2 2a12 12 0 0 0 5 5l2-2 4 3-2 3c-.5.8-1.4 1.2-2.3 1.1A15.5 15.5 0 0 1 4 7.3C3.9 6.4 4.3 5.5 5 4z"></path>
+          </svg>
+        </span>
+        <span class="vh-visit-text" style="color: {{ section.settings.text_color }}">
+          {{ section.settings.phone_label }}
+          <a href="tel:{{ section.settings.phone_number | strip }}" class="vh-visit-link">
+            {{ section.settings.phone_number }}
+          </a>
+        </span>
+      </div>
+
+      <!-- Hours -->
+      <div class="vh-visit-row">
+        <span class="vh-visit-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 7v5l3 2"></path>
+          </svg>
+        </span>
+        <span class="vh-visit-text" style="color: {{ section.settings.text_color }}">
+          {{ section.settings.hours_line_1 }}<br>
+          {{ section.settings.hours_line_2 }}
+        </span>
+      </div>
+
+      <!-- BUTTONS -->
+      <div class="vh-visit-buttons">
+        {% if section.settings.button_1_label != blank %}
+          <a href="{{ section.settings.button_1_url }}" class="vh-visit-btn" style="background-color: {{ section.settings.button_1_bg_color }}">
+            {{ section.settings.button_1_label }}
+          </a>
+        {% endif %}
+
+        {% if section.settings.button_2_label != blank %}
+          <a href="{{ section.settings.button_2_url }}" class="vh-visit-btn" style="background-color: {{ section.settings.button_2_bg_color }}">
+            {{ section.settings.button_2_label }}
+          </a>
+        {% endif %}
+
+        {% if section.settings.button_3_label != blank %}
+          <a href="{{ section.settings.button_3_url }}" class="vh-visit-btn" style="background-color: {{ section.settings.button_3_bg_color }}">
+            {{ section.settings.button_3_label }}
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<style>
+/* SECTION BACKGROUND */
+.vh-visit-section {
+  width: 100%;
+  background: {{ section.settings.background_color | default: '#F79A34' }};
+  margin: 0;
+  padding: 0;
+}
+
+/* Edge-to-edge toggle */
+.vh-visit-section--wide {
+  width: 100vw;
+  margin-left: 50%;
+  transform: translateX(-50%);
+}
+
+/* Default padded layout */
+.vh-visit-section--padded {
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+/* Remove theme padding */
+.shopify-section:has(.vh-visit-section) {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* DESKTOP LAYOUT */
+.vh-visit-inner {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 64px 0;
+  display: flex;
+  align-items: center;
+  gap: 72px;
+}
+
+.vh-visit-left {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: flex-start;
+  padding-left: 48px; /* IMPROVED LEFT SPACING */
+}
+
+.vh-visit-image {
+  max-width: 200px;
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* RIGHT CONTENT */
+.vh-visit-right {
+  flex: 1;
+}
+
+.vh-visit-heading {
+  margin: 0 0 18px;
+  font-size: 2.6rem;
+  font-weight: 600;
+}
+
+/* ICON ROWS */
+.vh-visit-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+  font-size: 1.15rem;
+}
+
+/* BUTTONS */
+.vh-visit-buttons {
+  margin-top: 26px;
+  display: flex;
+  gap: 18px;
+  flex-direction: row;
+}
+
+.vh-visit-btn {
+  background: #fff;
+  padding: 14px 30px;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+  color: #000;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.22);
+  transition: all 0.2s ease;
+  width: auto; /* Ensures buttons are not stretched */
+}
+
+.vh-visit-btn:hover {
+  transform: translateY(-3px);
+}
+
+/* ---------- MOBILE FIXES ---------- */
+@media (max-width: 900px) {
+  .vh-visit-inner {
+    flex-direction: column;
+    padding: 40px 26px;
+    gap: 32px;
+  }
+
+  .vh-visit-left {
+    padding-left: 0; /* RESET FOR MOBILE */
+    justify-content: center;
+  }
+
+  .vh-visit-image {
+    max-width: 140px; /* Mobile smaller logo */
+  }
+
+  .vh-visit-heading {
+    text-align: center;
+    width: 100%;
+    font-size: 2.1rem;
+  }
+
+  .vh-visit-row {
+    font-size: 1.05rem;
+  }
+
+  .vh-visit-buttons {
+    width: 100%;
+    flex-direction: column;
+    gap: 16px; /* Reduced gap between buttons */
+    align-items: flex-start; /* Align buttons to the left */
+  }
+
+  .vh-visit-btn {
+    width: 100%; /* Ensure buttons take full width of parent */
+    padding: 12px 20px; /* Reduced padding for smaller buttons */
+    text-align: center; /* Ensures text is centered */
+  }
+}
+
+@media (max-width: 480px) {
+  .vh-visit-image {
+    max-width: 122px;
+  }
+}
+</style>
+
+{% schema %}
+{
+  "name": "Visit Us Banner",
+  "tag": "section",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Left image (logo/house)" },
+
+    { "type": "color", "id": "background_color", "label": "Background color", "default": "#F79A34" },
+
+    { "type": "checkbox", "id": "remove_horizontal_spacing", "label": "Remove horizontal spacing (edge-to-edge background)", "default": false },
+
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Visit Us" },
+
+    { "type": "color", "id": "heading_text_color", "label": "Heading text color", "default": "#000000" },
+
+    { "type": "text", "id": "address", "label": "Address", "default": "120 Memorial Avenue West Springfield, Massachusetts 01089" },
+
+    { "type": "color", "id": "text_color", "label": "Text color", "default": "#000000" },
+
+    { "type": "text", "id": "phone_label", "label": "Phone label", "default": "Call:" },
+
+    { "type": "text", "id": "phone_number", "label": "Phone number", "default": "(413) 304-4696" },
+
+    { "type": "text", "id": "hours_line_1", "label": "Hours line 1", "default": "Mon–Sat 10:00 AM – 07:00 PM" },
+
+    { "type": "text", "id": "hours_line_2", "label": "Hours line 2", "default": "Sunday: Closed" },
+
+    { "type": "text", "id": "button_1_label", "label": "Button 1 label", "default": "Outlet Info" },
+    { "type": "url", "id": "button_1_url", "label": "Button 1 link" },
+    { "type": "color", "id": "button_1_bg_color", "label": "Button 1 background color", "default": "#F79A34" },
+
+    { "type": "text", "id": "button_2_label", "label": "Button 2 label", "default": "Text" },
+    { "type": "url", "id": "button_2_url", "label": "Button 2 link" },
+    { "type": "color", "id": "button_2_bg_color", "label": "Button 2 background color", "default": "#F79A34" },
+
+    { "type": "text", "id": "button_3_label", "label": "Button 3 label", "default": "Call" },
+    { "type": "url", "id": "button_3_url", "label": "Button 3 link" },
+    { "type": "color", "id": "button_3_bg_color", "label": "Button 3 background color", "default": "#F79A34" }
+  ],
+  "presets": [
+    {
+      "name": "Visit Us Banner"
+    }
+  ]
+}
+{% endschema %}

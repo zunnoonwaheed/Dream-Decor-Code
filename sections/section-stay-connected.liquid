@@ -1,0 +1,174 @@
+<section class="dd-connect">
+  <div class="page-width dd-connect-inner">
+
+    <!-- LEFT : HEADING + TEXT -->
+    <div class="dd-connect-left">
+      <h2 class="dd-connect-title">
+        {{ section.settings.heading }}
+      </h2>
+      <p class="dd-connect-sub">
+        {{ section.settings.subheading }}
+      </p>
+    </div>
+
+    <!-- RIGHT : BAR + ICONS -->
+    <div class="dd-connect-right">
+      <div class="dd-connect-bar">
+        <div class="dd-connect-icons">
+          {% if section.settings.facebook_url != blank %}
+            <a href="{{ section.settings.facebook_url }}" target="_blank" class="dd-icon" aria-label="Facebook">
+              <img
+                src="https://cdn.shopify.com/s/files/1/0632/5895/1773/files/facebook-circular-logo.png?v=1765019517"
+                alt="Facebook"
+                loading="lazy"
+              >
+            </a>
+          {% endif %}
+
+          {% if section.settings.instagram_url != blank %}
+            <a href="{{ section.settings.instagram_url }}" target="_blank" class="dd-icon" aria-label="Instagram">
+              <img
+                src="https://cdn.shopify.com/s/files/1/0632/5895/1773/files/instagram.png?v=1765019517"
+                alt="Instagram"
+                loading="lazy"
+              >
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<style>
+/* Main layout */
+.dd-connect {
+  background: #ffffff;
+  padding: 70px 0;
+}
+
+.dd-connect-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 60px;
+}
+
+/* Left side spacing fix */
+.dd-connect-left {
+  flex: 0 0 50%;
+  padding-left: 48px;
+}
+
+.dd-connect-title {
+  margin: 0 0 10px;
+  font-size: 2.3rem;
+  font-weight: 500;
+  color: #000;
+}
+
+.dd-connect-sub {
+  margin: 0;
+  font-size: 1.15rem;
+  line-height: 1.5;
+  color: #444;
+  max-width: 670px;
+}
+
+/* Right side icons container */
+.dd-connect-bar {
+  width: 100%;
+  padding: 12px 20px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  border: none; /* ❌ removed pink line */
+  outline: none;
+  background: transparent;
+}
+
+.dd-connect-icons {
+  display: flex;
+  gap: 22px;
+}
+
+.dd-icon img {
+  width: 44px;
+  height: 44px;
+  display: block;
+}
+
+/* Brand hover: Orange */
+.dd-icon:hover img {
+  transform: translateY(-2px);
+  filter: invert(61%) sepia(61%) saturate(2847%) hue-rotate(343deg) brightness(97%) contrast(102%);
+}
+
+/* RESPONSIVE */
+@media(max-width: 900px){
+  .dd-connect-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 28px;
+  }
+
+  .dd-connect-left {
+    padding-left: 20px;
+  }
+
+  .dd-connect-bar {
+    justify-content: flex-start; /* Icons left on mobile */
+  }
+}
+
+@media(max-width: 600px){
+  .dd-connect-title {
+    font-size: 1.9rem;
+  }
+
+  .dd-connect-sub {
+    font-size: 1rem;
+  }
+
+  .dd-icon img {
+    width: 40px;
+    height: 40px;
+  }
+}
+</style>
+
+{% schema %}
+{
+  "name": "Stay Connected",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Stay Connected"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "See how others style their favorite finds — and share yours too."
+    },
+    {
+      "type": "url",
+      "id": "facebook_url",
+      "label": "Facebook URL"
+    },
+    {
+      "type": "url",
+      "id": "instagram_url",
+      "label": "Instagram URL"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Stay Connected"
+    }
+  ]
+}
+{% endschema %}

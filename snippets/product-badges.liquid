@@ -1,0 +1,234 @@
+
+{%- assign badge_types = types | default: 'custom, sold_out, discount' | split: ',' -%}
+{%- assign variant = variant | default: product.selected_or_first_available_variant -%}
+
+<style>
+  /* Premium badges base */
+  .premium-badges{
+    position:absolute!important;
+    top:8px!important;
+    left:8px!important;
+    right:8px!important;
+    z-index:50!important;
+    pointer-events:none!important;
+    max-width:calc(100% - 16px)!important;
+  }
+
+  /* Desktop: lift ONLY on product page, NOT on cards */
+  @media (min-width: 769px){
+    .premium-badges--product{
+      top:-6px!important;
+      padding-bottom:8px!important;
+    }
+    .premium-badges--card{
+      top:8px!important; /* prevent cutting on cards */
+    }
+  }
+
+  /* Product page: horizontal */
+  .premium-badges--product{
+    display:flex!important;
+    flex-direction:row!important;
+    flex-wrap:wrap!important;
+    align-items:flex-start!important;
+    gap:0!important;
+  }
+
+  /* Card/collection: vertical */
+  .premium-badges--card{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:flex-start!important;
+    gap:0!important;
+  }
+
+  /* Prevent clipping (product galleries) */
+  .product-gallery,
+  .product__media,
+  .product__media-wrapper,
+  .product-media,
+  .product-gallery__media{
+    overflow:visible!important;
+  }
+
+  /* Prevent clipping (collection/product cards - common wrappers) */
+  .card,
+  .card-wrapper,
+  .card__inner,
+  .card__media,
+  .card__content,
+  .product-card,
+  .product-card__image-wrapper,
+  .product-item,
+  .product-item__image-wrapper,
+  .media{
+    overflow:visible!important;
+  }
+</style>
+
+{%- capture badges -%}
+  {%- for badge_type in badge_types -%}
+    {%- assign stripped_badge_type = badge_type | strip -%}
+
+    {%- case stripped_badge_type -%}
+      {%- when 'custom' -%}
+        {%- assign custom_badges = product.metafields.custom.badges.value | sort -%}
+
+        {%- for custom_badge in custom_badges -%}
+          {%- liquid
+            assign badge_style = settings.product_primary_badge_style | default: 'ribbon'
+            assign bg_color = settings.product_primary_badge_background
+            assign text_color = settings.product_primary_badge_text_color
+
+            if context == 'product'
+              assign badge_margin = '0 8px 0 0'
+            else
+              assign badge_margin = '0 0 4px 0'
+            endif
+
+            case badge_style
+              when 'coleman'
+                assign inline_style = 'display:inline-block!important; padding:5px 14px 5px 10px!important; background:' | append: bg_color | append: '!important; color:' | append: text_color | append: '!important; font-family:Arial,sans-serif!important; font-size:10px!important; font-weight:700!important; text-transform:uppercase!important; letter-spacing:0.5px!important; line-height:1!important; white-space:nowrap!important; position:relative!important; margin:' | append: badge_margin | append: '!important; z-index:10!important; clip-path:polygon(0 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%)!important;'
+              when 'flag'
+                assign inline_style = 'display:inline-block!important; padding:5px 14px 5px 10px!important; background:' | append: bg_color | append: '!important; color:' | append: text_color | append: '!important; font-family:Arial,sans-serif!important; font-size:10px!important; font-weight:700!important; text-transform:uppercase!important; letter-spacing:0.5px!important; line-height:1!important; white-space:nowrap!important; position:relative!important; margin:' | append: badge_margin | append: '!important; z-index:10!important; box-shadow:0 2px 4px rgba(0,0,0,0.2)!important; clip-path:polygon(0 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%)!important;'
+              when 'ribbon'
+                assign inline_style = 'display:inline-block!important; padding:4px 12px 4px 8px!important; background:' | append: bg_color | append: '!important; color:' | append: text_color | append: '!important; font-family:Arial,sans-serif!important; font-size:9px!important; font-weight:700!important; text-transform:uppercase!important; letter-spacing:0.5px!important; line-height:1!important; white-space:nowrap!important; position:relative!important; margin:' | append: badge_margin | append: '!important; z-index:10!important; clip-path:polygon(0 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 0 100%)!important;'
+              when 'modern'
+                assign inline_style = 'display:inline-block!important; padding:4px 10px!important; background:' | append: bg_color | append: '!important; color:' | append: text_color | append: '!important; font-family:Arial,sans-serif!important; font-size:9px!important; font-weight:600!important; text-transform:uppercase!important; letter-spacing:0.5px!important; line-height:1!important; white-space:nowrap!important; border-radius:12px!important; margin:' | append: badge_margin | append: '!important; position:relative!important; z-index:10!important;'
+              when 'bold'
+                assign inline_style = 'display:inline-block!important; padding:5px 12px!important; background:' | append: bg_color | append: '!important; color:' | append: text_color | append: '!important; font-family:Arial,sans-serif!important; font-size:9px!important; font-weight:800!important; text-transform:uppercase!important; letter-spacing:0.8px!important; line-height:1!important; white-space:nowrap!important; border-radius:2px!important; box-shadow:0 2px 5px rgba(0,0,0,0.2)!important; margin:' | append: badge_margin | append: '!important; position:relative!important; z-index:10!important;'
+              when 'minimal'
+                assign inline_style = 'display:inline-block!important; padding:3px 10px!important; background:transparent!important; color:' | append: bg_color | append: '!important; font-family:Arial,sans-serif!important; font-size:9px!important; font-weight:600!important; text-transform:uppercase!important; letter-spacing:0.5px!important; line-height:1!important; white-space:nowrap!important; border:1.5px solid ' | append: bg_color | append: '!important; border-radius:2px!important; margin:' | append: badge_margin | append: '!important; position:relative!important; z-index:10!important;'
+            endcase
+          -%}
+          <span style="{{ inline_style }}">{{ custom_badge }}</span>
+        {%- endfor -%}
+
+        {%- if product.metafields.custom.custom_badge_1.value != blank -%}
+          {%- liquid
+            assign badge_style = settings.product_custom_badge_1_style | default: 'flag'
+            assign bg_color = settings.product_custom_badge_1_background
+            assign text_color = settings.product_custom_badge_1_text_color
+
+            if context == 'product'
+              assign badge_margin = '0 8px 0 0'
+            else
+              assign badge_margin = '0 0 4px 0'
+            endif
+
+            case badge_style
+              when 'coleman'
+                assign inline_style = 'display:inline-block!important; padding:5px 14px 5px 10px!important; background:' | append: bg_color | append: '!important; color:' | append: text_color | append: '!important; font-family:Arial,sans-serif!important; font-size:10px!important; font-weight:700!important; text-transform:uppercase!important; letter-spacing:0.5px!important; line-height:1!important; white-space:nowrap!important; position:relative!important; margin:' | append: badge_margin | append: '!important; z-index:10!important; clip-path:polygon(0 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%)!important;'
+              when 'flag'
+                assign inline_style = 'display:inline-block!important; padding:5px 14px 5px 10px!important; background:' | append: bg_color | append: '!important; color:' | append: text_color | append: '!important; font-family:Arial,sans-serif!important; font-size:10px!important; font-weight:700!important; text-transform:uppercase!important; letter-spacing:0.5px!important; line-height:1!important; white-space:nowrap!important; position:relative!important; margin:' | append: badge_margin | append: '!important; z-index:10!important; box-shadow:0 2px 4px rgba(0,0,0,0.2)!important; clip-path:polygon(0 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%)!important;'
+              when 'ribbon'
+                assign inline_style = 'display:inline-block!important; padding:4px 12px 4px 8px!important; background:' | append: bg_color | append: '!important; color:' | append: text_color | append: '!important; font-family:Arial,sans-serif!important; font-size:9px!important; font-weight:700!important; text-transform:uppercase!important; letter-spacing:0.5px!important; line-height:1!important; white-space:nowrap!important; position:relative!important; margin:' | append: badge_margin | append: '!important; z-index:10!important; clip-path:polygon(0 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 0 100%)!important;'
+              when 'modern'
+                assign inline_style = 'display:inline-block!important; padding:4px 10px!important; background:' | append: bg_color | append: '!important; color:' | append: text_color | append: '!important; font-family:Arial,sans-serif!important; font-size:9px!important; font-weight:600!important; text-transform:uppercase!important; letter-spacing:0.5px!important; line-height:1!important; white-space:nowrap!important; border-radius:12px!important; margin:' | append: badge_margin | append: '!important; position:relative!important; z-index:10!important;'
+              when 'bold'
+                assign inline_style = 'display:inline-block!important; padding:5px 12px!important; background:' | append: bg_color | append: '!important; color:' | append: text_color | append: '!important; font-family:Arial,sans-serif!important; font-size:9px!important; font-weight:800!important; text-transform:uppercase!important; letter-spacing:0.8px!important; line-height:1!important; white-space:nowrap!important; border-radius:2px!important; box-shadow:0 2px 5px rgba(0,0,0,0.2)!important; margin:' | append: badge_margin | append: '!important; position:relative!important; z-index:10!important;'
+              when 'minimal'
+                assign inline_style = 'display:inline-block!important; padding:3px 10px!important; background:transparent!important; color:' | append: bg_color | append: '!important; font-family:Arial,sans-serif!important; font-size:9px!important; font-weight:600!important; text-transform:uppercase!important; letter-spacing:0.5px!important; line-height:1!important; white-space:nowrap!important; border:1.5px solid ' | append: bg_color | append: '!important; border-radius:2px!important; margin:' | append: badge_margin | append: '!important; position:relative!important; z-index:10!important;'
+            endcase
+          -%}
+          <span style="{{ inline_style }}">{{ product.metafields.custom.custom_badge_1.value }}</span>
+        {%- endif -%}
+
+        {%- if product.metafields.custom.custom_badge_2.value != blank -%}
+          {%- liquid
+            assign badge_style = settings.product_custom_badge_2_style | default: 'ribbon'
+            assign bg_color = settings.product_custom_badge_2_background
+            assign text_color = settings.product_custom_badge_2_text_color
+
+            if context == 'product'
+              assign badge_margin = '0 8px 0 0'
+            else
+              assign badge_margin = '0 0 4px 0'
+            endif
+
+            case badge_style
+              when 'coleman'
+                assign inline_style = 'display:inline-block!important; padding:5px 14px 5px 10px!important; background:' | append: bg_color | append: '!important; color:' | append: text_color | append: '!important; font-family:Arial,sans-serif!important; font-size:10px!important; font-weight:700!important; text-transform:uppercase!important; letter-spacing:0.5px!important; line-height:1!important; white-space:nowrap!important; position:relative!important; margin:' | append: badge_margin | append: '!important; z-index:10!important; clip-path:polygon(0 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%)!important;'
+              when 'flag'
+                assign inline_style = 'display:inline-block!important; padding:5px 14px 5px 10px!important; background:' | append: bg_color | append: '!important; color:' | append: text_color | append: '!important; font-family:Arial,sans-serif!important; font-size:10px!important; font-weight:700!important; text-transform:uppercase!important; letter-spacing:0.5px!important; line-height:1!important; white-space:nowrap!important; position:relative!important; margin:' | append: badge_margin | append: '!important; z-index:10!important; box-shadow:0 2px 4px rgba(0,0,0,0.2)!important; clip-path:polygon(0 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%)!important;'
+              when 'ribbon'
+                assign inline_style = 'display:inline-block!important; padding:4px 12px 4px 8px!important; background:' | append: bg_color | append: '!important; color:' | append: text_color | append: '!important; font-family:Arial,sans-serif!important; font-size:9px!important; font-weight:700!important; text-transform:uppercase!important; letter-spacing:0.5px!important; line-height:1!important; white-space:nowrap!important; position:relative!important; margin:' | append: badge_margin | append: '!important; z-index:10!important; clip-path:polygon(0 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 0 100%)!important;'
+              when 'modern'
+                assign inline_style = 'display:inline-block!important; padding:4px 10px!important; background:' | append: bg_color | append: '!important; color:' | append: text_color | append: '!important; font-family:Arial,sans-serif!important; font-size:9px!important; font-weight:600!important; text-transform:uppercase!important; letter-spacing:0.5px!important; line-height:1!important; white-space:nowrap!important; border-radius:12px!important; margin:' | append: badge_margin | append: '!important; position:relative!important; z-index:10!important;'
+              when 'bold'
+                assign inline_style = 'display:inline-block!important; padding:5px 12px!important; background:' | append: bg_color | append: '!important; color:' | append: text_color | append: '!important; font-family:Arial,sans-serif!important; font-size:9px!important; font-weight:800!important; text-transform:uppercase!important; letter-spacing:0.8px!important; line-height:1!important; white-space:nowrap!important; border-radius:2px!important; box-shadow:0 2px 5px rgba(0,0,0,0.2)!important; margin:' | append: badge_margin | append: '!important; position:relative!important; z-index:10!important;'
+              when 'minimal'
+                assign inline_style = 'display:inline-block!important; padding:3px 10px!important; background:transparent!important; color:' | append: bg_color | append: '!important; font-family:Arial,sans-serif!important; font-size:9px!important; font-weight:600!important; text-transform:uppercase!important; letter-spacing:0.5px!important; line-height:1!important; white-space:nowrap!important; border:1.5px solid ' | append: bg_color | append: '!important; border-radius:2px!important; margin:' | append: badge_margin | append: '!important; position:relative!important; z-index:10!important;'
+              when 'classic'
+                assign inline_style = 'display:inline-block!important; padding:5px 12px!important; background:' | append: bg_color | append: '!important; color:' | append: text_color | append: '!important; font-family:Arial,sans-serif!important; font-size:9px!important; font-weight:700!important; text-transform:uppercase!important; letter-spacing:0.5px!important; line-height:1!important; white-space:nowrap!important; margin:' | append: badge_margin | append: '!important; position:relative!important; z-index:10!important;'
+              when 'gradient'
+                assign inline_style = 'display:inline-block!important; padding:5px 12px!important; background:linear-gradient(135deg,' | append: bg_color | append: ' 0%,' | append: bg_color | append: 'dd 100%)!important; color:' | append: text_color | append: '!important; font-family:Arial,sans-serif!important; font-size:9px!important; font-weight:700!important; text-transform:uppercase!important; letter-spacing:0.5px!important; line-height:1!important; white-space:nowrap!important; border-radius:15px!important; margin:' | append: badge_margin | append: '!important; position:relative!important; z-index:10!important;'
+            endcase
+          -%}
+          <span style="{{ inline_style }}">{{ product.metafields.custom.custom_badge_2.value }}</span>
+        {%- endif -%}
+
+      {%- when 'sold_out' -%}
+        {%- if settings.show_sold_out_badge -%}
+          {%- if variant.available == false -%}
+            <sold-out-badge class="badge badge--sold-out">
+              {{- 'product.general.sold_out_badge' | t -}}
+            </sold-out-badge>
+          {%- endif -%}
+        {%- endif -%}
+
+      {%- when 'discount' -%}
+        {%- if settings.show_discount -%}
+          {%- liquid
+            assign show_on_sale_badge = false
+            if context == 'product'
+              if variant.compare_at_price > variant.price
+                assign show_on_sale_badge = true
+              endif
+            elsif context == 'card'
+              if product.compare_at_price > product.price
+                assign show_on_sale_badge = true
+              endif
+            endif
+          -%}
+
+          {%- if product.compare_at_price > product.price -%}
+            {%- if settings.discount_mode == 'percentage' -%}
+              {%- assign savings = variant.compare_at_price | minus: variant.price | times: 100.0 | divided_by: variant.compare_at_price | round | append: '%' -%}
+            {%- else -%}
+              {%- capture savings -%}{{ variant.compare_at_price | minus: variant.price | money }}{%- endcapture -%}
+            {%- endif -%}
+
+            {%- if show_on_sale_badge -%}
+              <on-sale-badge class="badge badge--on-sale">
+                {%- liquid
+                  if context == 'product'
+                    echo 'product.general.discount_badge_html' | t: savings: savings
+                  elsif context == 'card'
+                    if product.compare_at_price_varies or variant.compare_at_price == blank
+                      echo 'product.general.on_sale_badge' | t
+                    else
+                      echo 'product.general.discount_badge_html' | t: savings: savings
+                    endif
+                  endif
+                -%}
+              </on-sale-badge>
+            {%- endif -%}
+          {%- endif -%}
+        {%- endif -%}
+
+    {%- endcase -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- if badges != blank -%}
+  {%- if context == 'product' -%}
+    <div class="{{ class }} premium-badges premium-badges--product">
+      {{- badges -}}
+    </div>
+  {%- else -%}
+    <div class="{{ class }} premium-badges premium-badges--card">
+      {{- badges -}}
+    </div>
+  {%- endif -%}
+{%- endif -%}

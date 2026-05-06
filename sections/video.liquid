@@ -1,0 +1,324 @@
+{%- unless section.settings.full_width -%}
+  {%- render 'section-spacing-collapsing' -%}
+{%- endunless -%}
+
+{%- comment -%} DETERMINE IF THIS IS HERO (first section on homepage) {%- endcomment -%}
+{%- assign is_hero = false -%}
+{%- if request.page_type == 'index' and section.index == 1 -%}
+  {%- assign is_hero = true -%}
+{%- endif -%}
+
+{%- comment -%} Controls boolean (Liquid-safe) {%- endcomment -%}
+{%- assign show_controls = true -%}
+{%- if section.settings.autoplay -%}
+  {%- assign show_controls = false -%}
+{%- endif -%}
+
+<style>
+  #shopify-section-{{ section.id }} {
+    {%- if section.settings.full_width -%}
+      --section-outer-spacing-block: 0;
+    {%- endif -%}
+    --content-over-media-overlay: {{ section.settings.overlay_color.rgb }} / {{ section.settings.overlay_opacity | divided_by: 100.0 }};
+    {%- if section.settings.allow_transparent_header -%}
+      margin-block-start: calc(-1 * var(--header-height) * var(--section-is-first));
+    {%- endif -%}
+  }
+
+  {%- unless section.settings.full_width -%}
+    #shopify-section-{{ section.id }}:first-child .section[allow-transparent-header] {
+      padding-block-start: max(var(--section-inner-max-spacing-block), var(--header-height));
+    }
+  {%- endunless -%}
+
+  /* HERO: ensure poster is visible immediately */
+  #shopify-section-{{ section.id }} .dd-video-poster {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Hide actual video until we explicitly load it */
+  #shopify-section-{{ section.id }} .dd-video-el[data-dd-loaded="false"] {
+    display: none !important;
+  }
+</style>
+
+<div {% render 'section-properties' %} {% if section.settings.allow_transparent_header %}allow-transparent-header{% endif %}>
+  {%- capture class -%}content-over-media {% if section.settings.video_size != 'auto' %}content-over-media--{{ section.settings.video_size }}{% endif %} {% if section.settings.full_width %}full-bleed{% else %}shadow-block rounded-lg{% endif %}{%- endcapture -%}
+
+  <div {% render 'surface', class: class, text_color: section.settings.text_color %}>
+
+    {%- comment -%}
+      LCP STRATEGY:
+      - HERO (mobile): poster image is LCP (eager + high priority)
+      - HERO video: preload none + load after interaction / small delay
+      - Non-hero: keep normal behavior
+    {%- endcomment -%}
+
+    {%- comment -%} Pick best poster image (mobile preview preferred) {%- endcomment -%}
+    {%- assign poster_img = section.settings.poster | default: section.settings.video.preview_image -%}
+    {%- if section.settings.mobile_video != blank -%}
+      {%- assign poster_img = section.settings.poster | default: section.settings.mobile_video.preview_image -%}
+    {%- endif -%}
+
+    {%- if is_hero -%}
+      {%- assign poster_loading = 'eager' -%}
+      {%- assign poster_fetchpriority = 'high' -%}
+    {%- else -%}
+      {%- assign poster_loading = 'lazy' -%}
+      {%- assign poster_fetchpriority = 'auto' -%}
+    {%- endif -%}
+
+    {%- comment -%}
+      MOBILE VIDEO
+    {%- endcomment -%}
+    {%- if section.settings.mobile_video != blank -%}
+      <video-media {% if section.settings.autoplay %}autoplay{% endif %} class="sm:hidden" {% if section.settings.video_size == 'auto' %}style="--aspect-ratio: {{ section.settings.mobile_video.aspect_ratio }}"{% endif %}>
+
+        {%- if is_hero -%}
+          {%- comment -%} HERO MOBILE: poster is LCP {%- endcomment -%}
+          {{- poster_img
+            | image_url: width: 1600
+            | image_tag:
+              class: 'dd-video-poster object-cover sm:hidden',
+              loading: poster_loading,
+              fetchpriority: poster_fetchpriority,
+              decoding: 'async',
+              sizes: '100vw',
+              widths: '320,480,640,800,960,1200,1600'
+          -}}
+
+          {{- section.settings.mobile_video
+            | video_tag:
+              class: 'dd-video-el object-cover sm:hidden',
+              controls: show_controls,
+              playsinline: true,
+              muted: section.settings.autoplay,
+              loop: section.settings.autoplay,
+              preload: 'none'
+          -}}
+
+          <script>
+            (function(){
+              var root = document.getElementById('shopify-section-{{ section.id }}');
+              if(!root) return;
+              var vid = root.querySelector('.dd-video-el');
+              if(!vid) return;
+
+              // start hidden until we decide to load
+              vid.setAttribute('data-dd-loaded','false');
+
+              function loadNow(){
+                if(vid.getAttribute('data-dd-loaded') === 'true') return;
+                vid.setAttribute('data-dd-loaded','true');
+                vid.style.display = '';
+                {% if section.settings.autoplay %}
+                  try { vid.play(); } catch(e) {}
+                {% endif %}
+              }
+
+              var once = false;
+              function trigger(){ if(once) return; once = true; loadNow(); }
+
+              // after 2.5s OR first interaction
+              setTimeout(trigger, 2500);
+              ['scroll','touchstart','click','mousemove','keydown'].forEach(function(evt){
+                window.addEventListener(evt, trigger, { once: true, passive: true });
+              });
+
+              // also near viewport
+              if('IntersectionObserver' in window){
+                var io = new IntersectionObserver(function(entries){
+                  entries.forEach(function(en){
+                    if(en.isIntersecting){ trigger(); io.disconnect(); }
+                  });
+                }, { rootMargin: '200px' });
+                io.observe(root);
+              }
+            })();
+          </script>
+
+        {%- else -%}
+          {%- comment -%} Non-hero mobile: keep metadata preload {%- endcomment -%}
+          {{- section.settings.mobile_video
+            | video_tag:
+              class: 'object-cover sm:hidden',
+              controls: show_controls,
+              playsinline: true,
+              muted: section.settings.autoplay,
+              loop: section.settings.autoplay,
+              preload: 'metadata'
+          -}}
+
+          {{- poster_img
+            | image_url: width: 1200
+            | image_tag:
+              class: 'object-cover sm:hidden',
+              loading: poster_loading,
+              fetchpriority: poster_fetchpriority,
+              decoding: 'async',
+              sizes: '100vw',
+              widths: '200,300,400,500,600,700,800,900,1000,1200'
+          -}}
+        {%- endif -%}
+      </video-media>
+    {%- endif -%}
+
+    {%- comment -%}
+      DESKTOP VIDEO (keep normal)
+    {%- endcomment -%}
+    {%- if section.settings.video -%}
+      <video-media {% if section.settings.autoplay %}autoplay{% endif %} {% if section.settings.mobile_video != blank %}class="hidden sm:block"{% endif %} {% if section.settings.video_size == 'auto' %}style="--aspect-ratio: {{ section.settings.video.aspect_ratio }}"{% endif %}>
+        {{- section.settings.video
+          | video_tag:
+            playsinline: true,
+            preload: 'metadata',
+            muted: section.settings.autoplay,
+            loop: section.settings.autoplay,
+            controls: show_controls
+        -}}
+
+        {%- assign poster_desktop = section.settings.poster | default: section.settings.video.preview_image -%}
+        {{- poster_desktop
+          | image_url: width: 2000
+          | image_tag:
+            loading: poster_loading,
+            fetchpriority: poster_fetchpriority,
+            decoding: 'async',
+            sizes: '100vw',
+            widths: '400,600,800,1000,1200,1600,2000'
+        -}}
+      </video-media>
+    {%- endif -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="place-self-center text-center">
+        <div class="prose">
+          {%- for block in section.blocks -%}
+            {%- case block.type -%}
+              {%- when 'play' -%}
+                {%- unless section.settings.autoplay -%}
+                  <button class="video-play-button" type="button" {{ block.shopify_attributes }}>
+                    <span class="sr-only">{{ 'general.accessibility.play_video' | t }}</span>
+                    {%- render 'icon' with 'play-button', width: 48, height: 48 -%}
+                  </button>
+                {%- endunless -%}
+
+              {%- when 'subheading' -%}
+                {%- if block.settings.text != blank -%}
+                  <p class="bold" {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</p>
+                {%- endif -%}
+
+              {%- when 'heading' -%}
+                {%- if block.settings.text != blank -%}
+                  <p class="{{ block.settings.heading_tag }}" {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</p>
+                {%- endif -%}
+
+              {%- when 'richtext' -%}
+                {%- if block.settings.content != blank -%}
+                  <div {{ block.shopify_attributes }}>
+                    {{- block.settings.content -}}
+                  </div>
+                {%- endif -%}
+
+              {%- when 'button' -%}
+                {%- if block.settings.text != blank -%}
+                  {% render 'button', content: block.settings.text, href: block.settings.url, size: block.settings.size, style: block.settings.style, background: block.settings.background, text_color: block.settings.text_color, block: block %}
+                {%- endif -%}
+            {%- endcase -%}
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Video",
+  "class": "shopify-section--video",
+  "tag": "section",
+  "disabled_on": { "groups": ["header", "custom.overlay"] },
+  "settings": [
+    { "type": "paragraph", "content": "For best visual results and avoid platform branding, use a MP4 file." },
+    { "type": "checkbox", "id": "full_width", "label": "Full width", "default": true },
+    { "type": "checkbox", "id": "allow_transparent_header", "label": "Allow transparent header", "info": "This setting only applies when this section is the first one.", "default": false },
+    { "type": "checkbox", "id": "autoplay", "label": "Autoplay", "info": "Video are muted to allow autoplay. For best results, do not add any content on top of the video when autoplay is enabled.", "default": false },
+    {
+      "type": "select",
+      "id": "video_size",
+      "label": "Video size",
+      "info": "Choose \"Original video ratio\" to avoid video cropping.",
+      "options": [
+        { "value": "auto", "label": "Original aspect ratio" },
+        { "value": "sm", "label": "Small" },
+        { "value": "md", "label": "Medium" },
+        { "value": "lg", "label": "Large" },
+        { "value": "fill", "label": "Fill screen" }
+      ],
+      "default": "auto"
+    },
+    { "type": "video", "id": "video", "label": "Video", "info": "Replaces external video if both are set." },
+    { "type": "video", "id": "mobile_video", "label": "Mobile video", "info": "Default to main video if none is set." },
+    {
+      "type": "video_url",
+      "id": "external_video_url",
+      "accept": ["vimeo", "youtube"],
+      "label": "Video URL",
+      "default": "https://www.youtube.com/watch?v=_9VUPq3SxOc"
+    },
+    { "type": "image_picker", "id": "poster", "label": "Poster image", "info": "3200 x 1600px .jpg recommended." },
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#ffffff" },
+    { "type": "color", "id": "overlay_color", "label": "Overlay", "default": "#000000" },
+    { "type": "range", "id": "overlay_opacity", "label": "Overlay opacity", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 30 }
+  ],
+  "blocks": [
+    { "type": "play", "name": "Play button", "limit": 1, "settings": [{ "type": "paragraph", "content": "Play button is hidden when autoplay is enabled." }] },
+    { "type": "subheading", "name": "Subheading", "settings": [{ "type": "text", "id": "text", "label": "Text", "default": "Subheading" }] },
+    {
+      "type": "heading",
+      "name": "Heading",
+      "settings": [
+        { "type": "text", "id": "text", "label": "Text", "default": "Heading" },
+        {
+          "type": "select",
+          "id": "heading_tag",
+          "label": "Style",
+          "options": [
+            { "value": "h0", "label": "XX-Large" },
+            { "value": "h1", "label": "X-Large" },
+            { "value": "h2", "label": "Large" },
+            { "value": "h3", "label": "Medium" },
+            { "value": "h4", "label": "Small" },
+            { "value": "h5", "label": "X-Small" },
+            { "value": "h6", "label": "XX-Small" }
+          ],
+          "default": "h1"
+        }
+      ]
+    },
+    { "name": "Paragraph", "type": "richtext", "settings": [{ "type": "richtext", "id": "content", "label": "Content", "default": "<p>Use video to showcase product features or to create a unique atmosphere on your store.</p>" }] },
+    {
+      "type": "button",
+      "name": "Button",
+      "settings": [
+        { "type": "select", "id": "style", "label": "Style", "options": [{ "value": "outline", "label": "Outline" }, { "value": "fill", "label": "Fill" }], "default": "outline" },
+        { "type": "select", "id": "size", "label": "Size", "options": [{ "value": "sm", "label": "Small" }, { "value": "base", "label": "Medium" }, { "value": "lg", "label": "Large" }, { "value": "xl", "label": "X-Large" }], "default": "lg" },
+        { "type": "text", "id": "text", "label": "Text", "default": "Button text" },
+        { "type": "url", "id": "url", "label": "Link" },
+        { "type": "color", "id": "background", "label": "Background" },
+        { "type": "color", "id": "text_color", "label": "Text", "default": "#ffffff" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Video",
+      "category": "Media",
+      "blocks": [{ "type": "play" }, { "type": "heading", "settings": { "text": "Video" } }]
+    }
+  ]
+}
+{% endschema %}

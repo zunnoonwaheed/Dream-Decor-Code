@@ -1,0 +1,592 @@
+{% schema %}
+{
+  "name": "Two Column Section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Left Column Settings"
+    },
+    {
+      "type": "select",
+      "id": "left_column_type",
+      "label": "Left Column Content Type",
+      "options": [
+        {
+          "value": "image",
+          "label": "Image"
+        },
+        {
+          "value": "video",
+          "label": "Video"
+        }
+      ],
+      "default": "image"
+    },
+    {
+      "type": "image_picker",
+      "id": "left_image",
+      "label": "Left Image",
+      "info": "Recommended size: 1000x1000px"
+    },
+    {
+      "type": "text",
+      "id": "left_video_url",
+      "label": "Left Video URL",
+      "info": "Supports YouTube, Vimeo, or .mp4 links"
+    },
+    {
+      "type": "url",
+      "id": "left_link",
+      "label": "Left Link (Optional)"
+    },
+    {
+      "type": "header",
+      "content": "Right Column - Section 1"
+    },
+    {
+      "type": "select",
+      "id": "right_1_type",
+      "label": "Section 1 Content Type",
+      "options": [
+        {
+          "value": "image",
+          "label": "Image"
+        },
+        {
+          "value": "video",
+          "label": "Video"
+        }
+      ],
+      "default": "image"
+    },
+    {
+      "type": "image_picker",
+      "id": "right_1_image",
+      "label": "Section 1 Image"
+    },
+    {
+      "type": "text",
+      "id": "right_1_video_url",
+      "label": "Section 1 Video URL"
+    },
+    {
+      "type": "url",
+      "id": "right_1_link",
+      "label": "Section 1 Link (Optional)"
+    },
+    {
+      "type": "header",
+      "content": "Right Column - Section 2"
+    },
+    {
+      "type": "select",
+      "id": "right_2_type",
+      "label": "Section 2 Content Type",
+      "options": [
+        {
+          "value": "image",
+          "label": "Image"
+        },
+        {
+          "value": "video",
+          "label": "Video"
+        }
+      ],
+      "default": "image"
+    },
+    {
+      "type": "image_picker",
+      "id": "right_2_image",
+      "label": "Section 2 Image"
+    },
+    {
+      "type": "text",
+      "id": "right_2_video_url",
+      "label": "Section 2 Video URL"
+    },
+    {
+      "type": "url",
+      "id": "right_2_link",
+      "label": "Section 2 Link (Optional)"
+    },
+    {
+      "type": "header",
+      "content": "Right Column - Section 3"
+    },
+    {
+      "type": "select",
+      "id": "right_3_type",
+      "label": "Section 3 Content Type",
+      "options": [
+        {
+          "value": "image",
+          "label": "Image"
+        },
+        {
+          "value": "video",
+          "label": "Video"
+        }
+      ],
+      "default": "image"
+    },
+    {
+      "type": "image_picker",
+      "id": "right_3_image",
+      "label": "Section 3 Image"
+    },
+    {
+      "type": "text",
+      "id": "right_3_video_url",
+      "label": "Section 3 Video URL"
+    },
+    {
+      "type": "url",
+      "id": "right_3_link",
+      "label": "Section 3 Link (Optional)"
+    },
+    {
+      "type": "header",
+      "content": "Right Column - Section 4"
+    },
+    {
+      "type": "select",
+      "id": "right_4_type",
+      "label": "Section 4 Content Type",
+      "options": [
+        {
+          "value": "image",
+          "label": "Image"
+        },
+        {
+          "value": "video",
+          "label": "Video"
+        }
+      ],
+      "default": "image"
+    },
+    {
+      "type": "image_picker",
+      "id": "right_4_image",
+      "label": "Section 4 Image"
+    },
+    {
+      "type": "text",
+      "id": "right_4_video_url",
+      "label": "Section 4 Video URL"
+    },
+    {
+      "type": "url",
+      "id": "right_4_link",
+      "label": "Section 4 Link (Optional)"
+    },
+    {
+      "type": "header",
+      "content": "Layout Settings"
+    },
+    {
+      "type": "select",
+      "id": "layout_direction",
+      "label": "Layout Direction",
+      "options": [
+        {
+          "value": "left-right",
+          "label": "Left Image - Right Grid"
+        },
+        {
+          "value": "right-left",
+          "label": "Right Grid - Left Image"
+        }
+      ],
+      "default": "left-right"
+    },
+    {
+      "type": "range",
+      "id": "section_height",
+      "label": "Section Height (Desktop)",
+      "min": 400,
+      "max": 1000,
+      "step": 50,
+      "default": 600,
+      "unit": "px"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Two Column Section",
+      "category": "Custom"
+    }
+  ]
+}
+{% endschema %}
+
+{% style %}
+  .two-column-section-{{ section.id }} {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    max-width: 100%;
+    margin: 0 auto;
+    min-height: {{ section.settings.section_height }}px;
+  }
+
+  .two-column-section-{{ section.id }} .column {
+    flex: 1;
+    min-width: 300px;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  .two-column-section-{{ section.id }} .column img,
+  .two-column-section-{{ section.id }} .column iframe {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .two-column-section-{{ section.id }} .left-column {
+    order: {% if section.settings.layout_direction == 'left-right' %}1{% else %}2{% endif %};
+    flex: 1;
+  }
+
+  .two-column-section-{{ section.id }} .right-column {
+    order: {% if section.settings.layout_direction == 'left-right' %}2{% else %}1{% endif %};
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .two-column-section-{{ section.id }} .right-section {
+    position: relative;
+    overflow: hidden;
+    background: #f5f5f5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .two-column-section-{{ section.id }} .right-section img,
+  .two-column-section-{{ section.id }} .right-section iframe {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .two-column-section-{{ section.id }} .right-section a {
+    display: block;
+    width: 100%;
+    height: 100%;
+    text-decoration: none;
+  }
+
+  .two-column-section-{{ section.id }} .video-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  .two-column-section-{{ section.id }} .video-container iframe,
+  .two-column-section-{{ section.id }} .video-container video {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @media screen and (max-width: 1200px) {
+    .two-column-section-{{ section.id }} {
+      padding: 0;
+    }
+  }
+
+  @media screen and (max-width: 765px) {
+    .two-column-section-{{ section.id }} {
+      flex-direction: column;
+      min-height: auto;
+    }
+    
+    .two-column-section-{{ section.id }} .column,
+    .two-column-section-{{ section.id }} .left-column,
+    .two-column-section-{{ section.id }} .right-column {
+      flex: 1 1 100%;
+      min-width: 100%;
+      order: 1;
+    }
+
+    .two-column-section-{{ section.id }} .right-column {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: repeat(2, 150px);
+      min-height: 320px;
+      gap: 8px;
+    }
+
+    .two-column-section-{{ section.id }} .left-column {
+      min-height: 250px;
+    }
+  }
+{% endstyle %}
+
+<section class="two-column-section-{{ section.id }}">
+  <!-- Left Column -->
+  <div class="column left-column">
+    {% if section.settings.left_link != blank %}
+      <a href="{{ section.settings.left_link }}" style="display: block; width: 100%; height: 100%;">
+    {% endif %}
+    
+    {% if section.settings.left_column_type == 'image' %}
+      {% if section.settings.left_image != blank %}
+        <img src="{{ section.settings.left_image | img_url: '1000x1000' }}" 
+             alt="{{ section.settings.left_image.alt | escape }}" 
+             loading="lazy" />
+      {% else %}
+        <div style="background: #ddd; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: #999;">
+          {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+        </div>
+      {% endif %}
+    {% else %}
+      {% if section.settings.left_video_url != blank %}
+        {% if section.settings.left_video_url contains 'youtube.com' or section.settings.left_video_url contains 'youtu.be' %}
+          <div class="video-container">
+            <iframe src="https://www.youtube.com/embed/{{ section.settings.left_video_url | split: 'v=' | last | split: '&' | first }}" 
+                    frameborder="0" 
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                    allowfullscreen>
+            </iframe>
+          </div>
+        {% elsif section.settings.left_video_url contains 'vimeo.com' %}
+          <div class="video-container">
+            <iframe src="https://player.vimeo.com/video/{{ section.settings.left_video_url | split: '/' | last }}" 
+                    frameborder="0" 
+                    allow="autoplay; fullscreen" 
+                    allowfullscreen>
+            </iframe>
+          </div>
+        {% else %}
+          <div class="video-container">
+            <video controls style="width: 100%; height: 100%; object-fit: cover;">
+              <source src="{{ section.settings.left_video_url }}" type="video/mp4">
+              Your browser does not support the video tag.
+            </video>
+          </div>
+        {% endif %}
+      {% else %}
+        <div style="background: #ddd; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: #999;">
+          <p>Add a video URL in the section settings</p>
+        </div>
+      {% endif %}
+    {% endif %}
+    
+    {% if section.settings.left_link != blank %}
+      </a>
+    {% endif %}
+  </div>
+
+  <!-- Right Column - 4 Sections Grid -->
+  <div class="column right-column">
+    <!-- Right Section 1 -->
+    <div class="right-section">
+      {% assign right_settings = section.settings %}
+      {% assign section_num = 1 %}
+      {% assign type_key = 'right_' | append: section_num | append: '_type' %}
+      {% assign image_key = 'right_' | append: section_num | append: '_image' %}
+      {% assign video_key = 'right_' | append: section_num | append: '_video_url' %}
+      {% assign link_key = 'right_' | append: section_num | append: '_link' %}
+      
+      {% if right_settings[link_key] != blank %}
+        <a href="{{ right_settings[link_key] }}">
+      {% endif %}
+      
+      {% if right_settings[type_key] == 'image' %}
+        {% if right_settings[image_key] != blank %}
+          <img src="{{ right_settings[image_key] | img_url: '500x500' }}" 
+               alt="{{ right_settings[image_key].alt | escape }}" 
+               loading="lazy" />
+        {% else %}
+          {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+        {% endif %}
+      {% else %}
+        {% if right_settings[video_key] != blank %}
+          {% if right_settings[video_key] contains 'youtube.com' or right_settings[video_key] contains 'youtu.be' %}
+            <div class="video-container">
+              <iframe src="https://www.youtube.com/embed/{{ right_settings[video_key] | split: 'v=' | last | split: '&' | first }}" 
+                      frameborder="0" allowfullscreen></iframe>
+            </div>
+          {% elsif right_settings[video_key] contains 'vimeo.com' %}
+            <div class="video-container">
+              <iframe src="https://player.vimeo.com/video/{{ right_settings[video_key] | split: '/' | last }}" 
+                      frameborder="0" allowfullscreen></iframe>
+            </div>
+          {% else %}
+            <div class="video-container">
+              <video controls>
+                <source src="{{ right_settings[video_key] }}" type="video/mp4">
+              </video>
+            </div>
+          {% endif %}
+        {% else %}
+          <p style="color: #999;">Add content for section 1</p>
+        {% endif %}
+      {% endif %}
+      
+      {% if right_settings[link_key] != blank %}
+        </a>
+      {% endif %}
+    </div>
+
+    <!-- Right Section 2 -->
+    <div class="right-section">
+      {% assign section_num = 2 %}
+      {% assign type_key = 'right_' | append: section_num | append: '_type' %}
+      {% assign image_key = 'right_' | append: section_num | append: '_image' %}
+      {% assign video_key = 'right_' | append: section_num | append: '_video_url' %}
+      {% assign link_key = 'right_' | append: section_num | append: '_link' %}
+      
+      {% if right_settings[link_key] != blank %}
+        <a href="{{ right_settings[link_key] }}">
+      {% endif %}
+      
+      {% if right_settings[type_key] == 'image' %}
+        {% if right_settings[image_key] != blank %}
+          <img src="{{ right_settings[image_key] | img_url: '500x500' }}" 
+               alt="{{ right_settings[image_key].alt | escape }}" 
+               loading="lazy" />
+        {% else %}
+          {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+        {% endif %}
+      {% else %}
+        {% if right_settings[video_key] != blank %}
+          {% if right_settings[video_key] contains 'youtube.com' or right_settings[video_key] contains 'youtu.be' %}
+            <div class="video-container">
+              <iframe src="https://www.youtube.com/embed/{{ right_settings[video_key] | split: 'v=' | last | split: '&' | first }}" 
+                      frameborder="0" allowfullscreen></iframe>
+            </div>
+          {% elsif right_settings[video_key] contains 'vimeo.com' %}
+            <div class="video-container">
+              <iframe src="https://player.vimeo.com/video/{{ right_settings[video_key] | split: '/' | last }}" 
+                      frameborder="0" allowfullscreen></iframe>
+            </div>
+          {% else %}
+            <div class="video-container">
+              <video controls>
+                <source src="{{ right_settings[video_key] }}" type="video/mp4">
+              </video>
+            </div>
+          {% endif %}
+        {% else %}
+          <p style="color: #999;">Add content for section 2</p>
+        {% endif %}
+      {% endif %}
+      
+      {% if right_settings[link_key] != blank %}
+        </a>
+      {% endif %}
+    </div>
+
+    <!-- Right Section 3 -->
+    <div class="right-section">
+      {% assign section_num = 3 %}
+      {% assign type_key = 'right_' | append: section_num | append: '_type' %}
+      {% assign image_key = 'right_' | append: section_num | append: '_image' %}
+      {% assign video_key = 'right_' | append: section_num | append: '_video_url' %}
+      {% assign link_key = 'right_' | append: section_num | append: '_link' %}
+      
+      {% if right_settings[link_key] != blank %}
+        <a href="{{ right_settings[link_key] }}">
+      {% endif %}
+      
+      {% if right_settings[type_key] == 'image' %}
+        {% if right_settings[image_key] != blank %}
+          <img src="{{ right_settings[image_key] | img_url: '500x500' }}" 
+               alt="{{ right_settings[image_key].alt | escape }}" 
+               loading="lazy" />
+        {% else %}
+          {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+        {% endif %}
+      {% else %}
+        {% if right_settings[video_key] != blank %}
+          {% if right_settings[video_key] contains 'youtube.com' or right_settings[video_key] contains 'youtu.be' %}
+            <div class="video-container">
+              <iframe src="https://www.youtube.com/embed/{{ right_settings[video_key] | split: 'v=' | last | split: '&' | first }}" 
+                      frameborder="0" allowfullscreen></iframe>
+            </div>
+          {% elsif right_settings[video_key] contains 'vimeo.com' %}
+            <div class="video-container">
+              <iframe src="https://player.vimeo.com/video/{{ right_settings[video_key] | split: '/' | last }}" 
+                      frameborder="0" allowfullscreen></iframe>
+            </div>
+          {% else %}
+            <div class="video-container">
+              <video controls>
+                <source src="{{ right_settings[video_key] }}" type="video/mp4">
+              </video>
+            </div>
+          {% endif %}
+        {% else %}
+          <p style="color: #999;">Add content for section 3</p>
+        {% endif %}
+      {% endif %}
+      
+      {% if right_settings[link_key] != blank %}
+        </a>
+      {% endif %}
+    </div>
+
+    <!-- Right Section 4 -->
+    <div class="right-section">
+      {% assign section_num = 4 %}
+      {% assign type_key = 'right_' | append: section_num | append: '_type' %}
+      {% assign image_key = 'right_' | append: section_num | append: '_image' %}
+      {% assign video_key = 'right_' | append: section_num | append: '_video_url' %}
+      {% assign link_key = 'right_' | append: section_num | append: '_link' %}
+      
+      {% if right_settings[link_key] != blank %}
+        <a href="{{ right_settings[link_key] }}">
+      {% endif %}
+      
+      {% if right_settings[type_key] == 'image' %}
+        {% if right_settings[image_key] != blank %}
+          <img src="{{ right_settings[image_key] | img_url: '500x500' }}" 
+               alt="{{ right_settings[image_key].alt | escape }}" 
+               loading="lazy" />
+        {% else %}
+          {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+        {% endif %}
+      {% else %}
+        {% if right_settings[video_key] != blank %}
+          {% if right_settings[video_key] contains 'youtube.com' or right_settings[video_key] contains 'youtu.be' %}
+            <div class="video-container">
+              <iframe src="https://www.youtube.com/embed/{{ right_settings[video_key] | split: 'v=' | last | split: '&' | first }}" 
+                      frameborder="0" allowfullscreen></iframe>
+            </div>
+          {% elsif right_settings[video_key] contains 'vimeo.com' %}
+            <div class="video-container">
+              <iframe src="https://player.vimeo.com/video/{{ right_settings[video_key] | split: '/' | last }}" 
+                      frameborder="0" allowfullscreen></iframe>
+            </div>
+          {% else %}
+            <div class="video-container">
+              <video controls>
+                <source src="{{ right_settings[video_key] }}" type="video/mp4">
+              </video>
+            </div>
+          {% endif %}
+        {% else %}
+          <p style="color: #999;">Add content for section 4</p>
+        {% endif %}
+      {% endif %}
+      
+      {% if right_settings[link_key] != blank %}
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</section>

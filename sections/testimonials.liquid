@@ -1,0 +1,526 @@
+{%- comment -%}
+✅ WHAT THIS ADDS
+1) A Google (GMB) review card inside the Testimonials carousel/grid
+2) Theme editor toggle to SHOW/HIDE it
+3) Optional “collapsible” (open/close) mode inside the card
+{%- endcomment -%}
+
+{%- if section.blocks.size > 0 -%}
+  {%- render 'section-spacing-collapsing' -%}
+
+  <style>
+    #shopify-section-{{ section.id }} {
+      --testimonial-list-items-per-row: 1;
+      --testimonial-list-carousel-item-width: 74vw;
+
+      --testimonial-list-grid: {% if section.settings.stack_testimonials %}auto / repeat(var(--testimonial-list-items-per-row), minmax(0, 1fr)){% else %}auto / auto-flow var(--testimonial-list-carousel-item-width){% endif %};
+    }
+
+    #shopify-section-{{ section.id }} .scrollbar {
+      {%- assign controls_color = section.settings.text_color | default: section.settings.heading_color | default: settings.text_color -%}
+      --text-color: {{ controls_color.rgb }};
+    }
+
+    {%- if section.settings.text_alignment != 'left' -%}
+    #shopify-section-{{ section.id }} .section-header {
+      text-align: {{ section.settings.text_alignment }};
+      {%- if section.settings.text_alignment == 'center' -%}
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+      {%- elsif section.settings.text_alignment == 'right' -%}
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        width: 100%;
+      {%- endif -%}
+    }
+
+    #shopify-section-{{ section.id }} .section-header .h-stack {
+      justify-content: {{ section.settings.text_alignment }};
+      {%- if section.settings.text_alignment == 'center' -%}
+        width: 100%;
+      {%- endif -%}
+    }
+
+    #shopify-section-{{ section.id }} .section-header .prose {
+      {%- if section.settings.text_alignment == 'center' -%}
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+      {%- elsif section.settings.text_alignment == 'right' -%}
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        width: 100%;
+      {%- endif -%}
+    }
+    {%- endif -%}
+
+    @media screen and (min-width: 700px) {
+      #shopify-section-{{ section.id }} {
+        --testimonial-list-items-per-row: 2;
+        --testimonial-list-carousel-item-width: 52vw;
+      }
+
+      {%- if section.settings.text_alignment == 'center' -%}
+      #shopify-section-{{ section.id }} .section-header {
+        max-width: 100%;
+        margin-left: auto;
+        margin-right: auto;
+      }
+      {%- endif -%}
+    }
+
+    @media screen and (min-width: 1000px) {
+      #shopify-section-{{ section.id }} {
+        --testimonial-list-carousel-item-width: 36vw;
+      }
+
+      {%- if section.settings.text_alignment == 'center' -%}
+      #shopify-section-{{ section.id }} .section-header {
+        max-width: 100%;
+      }
+      {%- endif -%}
+    }
+
+    @media screen and (min-width: 1150px) {
+      #shopify-section-{{ section.id }} {
+        --testimonial-list-items-per-row: 3;
+        --testimonial-list-carousel-item-width: calc(100% / 3 - (var(--grid-gutter) / 3 * 2));
+      }
+
+      {%- if section.settings.text_alignment == 'center' -%}
+      #shopify-section-{{ section.id }} .section-header {
+        max-width: 100%;
+      }
+      {%- endif -%}
+    }
+
+    /* Additional centering for full width sections */
+    {%- if section.settings.full_width and section.settings.text_alignment == 'center' -%}
+    #shopify-section-{{ section.id }} .section-stack { align-items: center; }
+    #shopify-section-{{ section.id }} .section-header { width: 100%; }
+    {%- endif -%}
+
+    /* ===== Google Reviews Card (scoped) ===== */
+    #shopify-section-{{ section.id }} .gmb-card{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:20px;
+      padding:16px 18px;
+      border-radius:16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      background: #f9fbfc;
+    }
+
+    #shopify-section-{{ section.id }} .gmb-left{
+      display:flex;
+      gap:14px;
+      align-items:center;
+      flex:1;
+      min-width:0;
+    }
+
+    #shopify-section-{{ section.id }} .gmb-img{
+      width:72px;
+      height:72px;
+      border-radius:999px;
+      object-fit:cover;
+      object-position:center;
+      flex-shrink:0;
+    }
+
+    #shopify-section-{{ section.id }} .gmb-title{
+      margin:0;
+      font-size:18px;
+      font-weight:500;
+      color:#222;
+      display:-webkit-box;
+      -webkit-line-clamp:2;
+      -webkit-box-orient:vertical;
+      overflow:hidden;
+    }
+
+    #shopify-section-{{ section.id }} .gmb-stars{
+      display:flex;
+      align-items:center;
+      gap:6px;
+      margin:6px 0 0;
+      flex-wrap:wrap;
+      font-size:14px;
+    }
+
+    #shopify-section-{{ section.id }} .gmb-rating{
+      font-weight:700;
+      color:#000;
+    }
+
+    #shopify-section-{{ section.id }} .gmb-star{
+      color:#fbbc05;
+      font-size:16px;
+      line-height:1;
+    }
+    #shopify-section-{{ section.id }} .gmb-star.is-empty{ color:#ddd; }
+    #shopify-section-{{ section.id }} .gmb-star.is-half{
+      background: linear-gradient(90deg, #fbbc05 50%, #ddd 50%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    #shopify-section-{{ section.id }} .gmb-link{
+      margin-left:8px;
+      color:#1a73e8;
+      text-decoration:none;
+      font-size:14px;
+      white-space:nowrap;
+    }
+    #shopify-section-{{ section.id }} .gmb-link:hover{ text-decoration:underline; }
+
+    #shopify-section-{{ section.id }} .gmb-desc{
+      margin:6px 0 0;
+      font-size:14px;
+      color:#555;
+      display:-webkit-box;
+      -webkit-line-clamp:2;
+      -webkit-box-orient:vertical;
+      overflow:hidden;
+    }
+
+    #shopify-section-{{ section.id }} .gmb-right{ flex-shrink:0; }
+
+    #shopify-section-{{ section.id }} .gmb-btn{
+      background:#fff;
+      border:1px solid #ddd;
+      padding:8px 14px;
+      border-radius:8px;
+      text-decoration:none;
+      color:#333;
+      font-size:14px;
+      transition: all .2s;
+      display:inline-block;
+      white-space:nowrap;
+    }
+    #shopify-section-{{ section.id }} .gmb-btn:hover{ background:#f1f1f1; }
+
+    /* Collapsible toggle */
+    #shopify-section-{{ section.id }} .gmb-details summary{
+      cursor:pointer;
+      list-style:none;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding:10px 12px;
+      border:1px solid rgba(0,0,0,.08);
+      border-radius:12px;
+      background:#fff;
+      font-size:14px;
+      user-select:none;
+    }
+    #shopify-section-{{ section.id }} .gmb-details summary::-webkit-details-marker{ display:none; }
+    #shopify-section-{{ section.id }} .gmb-details .gmb-inner{ margin-top:12px; }
+
+    @media (max-width: 600px){
+      #shopify-section-{{ section.id }} .gmb-card{
+        flex-direction:column;
+        text-align:center;
+        padding:18px;
+      }
+      #shopify-section-{{ section.id }} .gmb-left{
+        flex-direction:column;
+        text-align:center;
+      }
+      #shopify-section-{{ section.id }} .gmb-stars{ justify-content:center; }
+    }
+  </style>
+
+  <div {% render 'section-properties' %}>
+    <div class="section-stack">
+      {%- render 'section-header', subheading: section.settings.subheading, heading: section.settings.title, heading_color: section.settings.heading_color, heading_gradient: section.settings.heading_gradient, content: section.settings.content, link_text: section.settings.link_text, link_url: section.settings.link_url, heading_tag: section.settings.heading_tag -%}
+
+      <div class="scrollable-with-controls">
+        {%- assign scroll_area_id = 'scroll-area-' | append: section.id -%}
+
+        <scroll-carousel id="{{ scroll_area_id }}" class="testimonial-list scroll-area bleed {% if section.blocks.size > 3 %}is-scrollable{% endif %}">
+
+          {%- comment -%} ✅ Google Reviews card added as FIRST item {%- endcomment -%}
+          {%- if section.settings.show_gmb_card and section.settings.gmb_url != blank -%}
+            <div {% render 'surface', class: 'testimonial rounded-sm', background: section.settings.testimonial_card_background, text_color: section.settings.testimonial_card_text_color, background_fallback: 'bg-secondary' %}>
+              {%- liquid
+                assign gmb_rating_val = section.settings.gmb_rating | default: 4.4
+                assign full_stars = gmb_rating_val | floor
+                assign remainder = gmb_rating_val | minus: full_stars
+                assign has_half = false
+                if remainder >= 0.5
+                  assign has_half = true
+                endif
+              -%}
+
+              {%- if section.settings.gmb_collapsible -%}
+                <details class="gmb-details" {% if section.settings.gmb_start_open %}open{% endif %}>
+                  <summary>
+                    <span>{{ section.settings.gmb_toggle_label | default: 'Google Reviews' }}</span>
+                    <span aria-hidden="true">+</span>
+                  </summary>
+
+                  <div class="gmb-inner">
+                    <div class="gmb-card">
+                      <div class="gmb-left">
+                        {%- if section.settings.gmb_image != blank -%}
+                          {{ section.settings.gmb_image | image_url: width: 200 | image_tag: class: 'gmb-img', alt: section.settings.gmb_title }}
+                        {%- endif -%}
+
+                        <div style="min-width:0;">
+                          <p class="gmb-title">{{ section.settings.gmb_title | default: 'Google Reviews' | escape }}</p>
+
+                          <div class="gmb-stars">
+                            <span class="gmb-rating">{{ gmb_rating_val }}</span>
+
+                            {%- for i in (1..5) -%}
+                              {%- if i <= full_stars -%}
+                                <span class="gmb-star">★</span>
+                              {%- else -%}
+                                {%- if has_half -%}
+                                  <span class="gmb-star is-half">★</span>
+                                  {%- assign has_half = false -%}
+                                {%- else -%}
+                                  <span class="gmb-star is-empty">★</span>
+                                {%- endif -%}
+                              {%- endif -%}
+                            {%- endfor -%}
+
+                            {%- if section.settings.gmb_reviews_text != blank -%}
+                              <a class="gmb-link" href="{{ section.settings.gmb_url }}" target="_blank" rel="noopener">
+                                {{ section.settings.gmb_reviews_text | escape }}
+                              </a>
+                            {%- endif -%}
+                          </div>
+
+                          {%- if section.settings.gmb_desc != blank -%}
+                            <p class="gmb-desc">{{ section.settings.gmb_desc | escape }}</p>
+                          {%- endif -%}
+                        </div>
+                      </div>
+
+                      <div class="gmb-right">
+                        <a class="gmb-btn" href="{{ section.settings.gmb_url }}" target="_blank" rel="noopener">
+                          {{ section.settings.gmb_button_label | default: 'Leave a Review' | escape }}
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </details>
+              {%- else -%}
+                <div class="gmb-card">
+                  <div class="gmb-left">
+                    {%- if section.settings.gmb_image != blank -%}
+                      {{ section.settings.gmb_image | image_url: width: 200 | image_tag: class: 'gmb-img', alt: section.settings.gmb_title }}
+                    {%- endif -%}
+
+                    <div style="min-width:0;">
+                      <p class="gmb-title">{{ section.settings.gmb_title | default: 'Google Reviews' | escape }}</p>
+
+                      <div class="gmb-stars">
+                        <span class="gmb-rating">{{ gmb_rating_val }}</span>
+
+                        {%- assign has_half2 = false -%}
+                        {%- assign full_stars2 = gmb_rating_val | floor -%}
+                        {%- assign remainder2 = gmb_rating_val | minus: full_stars2 -%}
+                        {%- if remainder2 >= 0.5 -%}{%- assign has_half2 = true -%}{%- endif -%}
+
+                        {%- for i in (1..5) -%}
+                          {%- if i <= full_stars2 -%}
+                            <span class="gmb-star">★</span>
+                          {%- else -%}
+                            {%- if has_half2 -%}
+                              <span class="gmb-star is-half">★</span>
+                              {%- assign has_half2 = false -%}
+                            {%- else -%}
+                              <span class="gmb-star is-empty">★</span>
+                            {%- endif -%}
+                          {%- endif -%}
+                        {%- endfor -%}
+
+                        {%- if section.settings.gmb_reviews_text != blank -%}
+                          <a class="gmb-link" href="{{ section.settings.gmb_url }}" target="_blank" rel="noopener">
+                            {{ section.settings.gmb_reviews_text | escape }}
+                          </a>
+                        {%- endif -%}
+                      </div>
+
+                      {%- if section.settings.gmb_desc != blank -%}
+                        <p class="gmb-desc">{{ section.settings.gmb_desc | escape }}</p>
+                      {%- endif -%}
+                    </div>
+                  </div>
+
+                  <div class="gmb-right">
+                    <a class="gmb-btn" href="{{ section.settings.gmb_url }}" target="_blank" rel="noopener">
+                      {{ section.settings.gmb_button_label | default: 'Leave a Review' | escape }}
+                    </a>
+                  </div>
+                </div>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+
+          {%- for block in section.blocks -%}
+            <div {% render 'surface', class: 'testimonial rounded-sm', background: section.settings.testimonial_card_background, text_color: section.settings.testimonial_card_text_color, background_fallback: 'bg-secondary' %} {{ block.shopify_attributes }}>
+              {%- if block.settings.image != blank or block.settings.author != blank or block.settings.show_rating -%}
+                {%- liquid
+                  assign loading_strategy = nil
+                  if section.index > 3 or forloop.index > 3
+                    assign loading_strategy = 'lazy'
+                  endif
+                -%}
+
+                <div class="h-stack align-start gap-4 sm:gap-6">
+                  {%- if block.settings.image != blank -%}
+                    {%- capture image_class -%}testimonial__image {% if block.settings.round_avatar %}rounded-full{% endif %}{%- endcapture -%}
+                    {{- block.settings.image | image_url: width: block.settings.image.width | image_tag: loading: loading_strategy, sizes: '(max-width: 699px) 40px, 56px', widths: '40,56,80,112,120,168', class: image_class -}}
+                  {%- endif -%}
+
+                  <div class="v-stack gap-2 sm:gap-2.5">
+                    {%- if block.settings.show_rating -%}
+                      <div class="rating">
+                        <div class="rating__stars" role="img" aria-label="{{ 'general.rating.info' | t: rating_value: block.settings.rating, rating_max: 5 }}">
+                          {%- for i in (1..5) -%}
+                            {%- if i <= block.settings.rating -%}
+                              {%- render 'icon' with 'rating-star', class: 'rating__star rating__star--full' -%}
+                            {%- else -%}
+                              {%- render 'icon' with 'rating-star', class: 'rating__star rating__star--empty' -%}
+                            {%- endif -%}
+                          {%- endfor -%}
+                        </div>
+                      </div>
+                    {%- endif -%}
+
+                    {%- if block.settings.author != blank -%}
+                      <p class="text-subdued">{{ block.settings.author | escape }}</p>
+                    {%- endif -%}
+                  </div>
+                </div>
+              {%- endif -%}
+
+              {%- if block.settings.title != blank or block.settings.content != blank -%}
+                <div class="v-stack gap-2 sm:gap-2.5">
+                  {%- if block.settings.title != blank -%}
+                    <p class="bold">{{ block.settings.title | escape }}</p>
+                  {%- endif -%}
+
+                  {{- block.settings.content -}}
+                </div>
+              {%- endif -%}
+            </div>
+          {%- endfor -%}
+        </scroll-carousel>
+
+        {%- unless section.settings.stack_testimonials -%}
+          {%- assign default_progress = 3.0 | divided_by: section.blocks.size -%}
+          {%- render 'scrollbar', observes: scroll_area_id, default_progress: default_progress, show_buttons: true -%}
+        {%- endunless -%}
+      </div>
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Testimonials",
+  "class": "shopify-section--testimonials",
+  "disabled_on": {
+    "groups": ["header", "custom.overlay"]
+  },
+  "tag": "section",
+  "blocks": [
+    {
+      "type": "testimonial",
+      "name": "Testimonial",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Avatar", "info": "250 x 250px .jpg recommended" },
+        { "type": "checkbox", "id": "round_avatar", "label": "Round avatar", "default": true },
+        { "type": "checkbox", "id": "show_rating", "label": "Show rating", "default": true },
+        { "type": "range", "min": 0, "max": 5, "id": "rating", "label": "Rating", "default": 4, "visible_if": "{{ block.settings.show_rating }}" },
+        { "type": "text", "id": "author", "label": "Author" },
+        { "type": "text", "id": "title", "label": "Heading", "default": "Testimonial" },
+        { "type": "richtext", "id": "content", "label": "Content", "default": "<p>Share what your customers are saying about your products, customer service or shipping rates.</p>" }
+      ]
+    }
+  ],
+  "settings": [
+    { "type": "checkbox", "id": "full_width", "label": "Full width", "default": true },
+    { "type": "checkbox", "id": "stack_testimonials", "label": "Stack testimonials", "default": true },
+
+    { "type": "select", "id": "text_alignment", "label": "Heading and text alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+
+    { "type": "text", "id": "subheading", "label": "Subheading" },
+    { "type": "text", "id": "title", "label": "Heading", "default": "Testimonials" },
+
+    { "type": "select", "id": "heading_tag", "label": "Heading tag", "info": "Choose the HTML heading tag for the main section heading",
+      "options": [
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" },
+        { "value": "h4", "label": "H4" },
+        { "value": "h5", "label": "H5" },
+        { "value": "h6", "label": "H6" }
+      ],
+      "default": "h2"
+    },
+
+    { "type": "richtext", "id": "content", "label": "Content" },
+    { "type": "url", "id": "link_url", "label": "Link URL" },
+    { "type": "text", "id": "link_text", "label": "Link text" },
+
+    { "type": "header", "content": "Google Reviews (GMB)" },
+
+    { "type": "checkbox", "id": "show_gmb_card", "label": "Show Google review card", "default": true },
+    { "type": "checkbox", "id": "gmb_collapsible", "label": "Collapsible (open/close)", "default": true },
+    { "type": "checkbox", "id": "gmb_start_open", "label": "Start opened", "default": false },
+    { "type": "text", "id": "gmb_toggle_label", "label": "Toggle label", "default": "Google Reviews" },
+
+    { "type": "image_picker", "id": "gmb_image", "label": "Card image (store photo/logo)" },
+    { "type": "text", "id": "gmb_title", "label": "Card title", "default": "Dream Decor Springfield" },
+
+    { "type": "range", "id": "gmb_rating", "label": "Rating", "min": 0, "max": 5, "step": 0.1, "default": 4.4 },
+
+    { "type": "text", "id": "gmb_reviews_text", "label": "Reviews text", "default": "423 Google reviews" },
+    { "type": "text", "id": "gmb_desc", "label": "Short description", "default": "Furniture store in Springfield, Massachusetts" },
+
+    { "type": "url", "id": "gmb_url", "label": "Google reviews link (GMB URL)" },
+    { "type": "text", "id": "gmb_button_label", "label": "Button label", "default": "Leave a Review" },
+
+    { "type": "header", "content": "Colors", "info": "Gradient replaces solid colors when set." },
+    { "type": "color", "id": "background", "label": "Background" },
+    { "type": "color_background", "id": "background_gradient", "label": "Background gradient" },
+    { "type": "color", "id": "text_color", "label": "Text" },
+    { "type": "color", "id": "heading_color", "label": "Heading color" },
+    { "type": "color_background", "id": "heading_gradient", "label": "Heading gradient" },
+    { "type": "color", "id": "testimonial_card_background", "label": "Testimonial card background" },
+    { "type": "color", "id": "testimonial_card_text_color", "label": "Testimonial card text" }
+  ],
+  "presets": [
+    {
+      "name": "Testimonials",
+      "category": "Trust & social proof",
+      "blocks": [
+        { "type": "testimonial", "settings": { "rating": 4, "author": "John S.", "title": "Testimonial 1", "content": "<p>Share what your customers are saying about your products, customer service or shipping rates.</p>" } },
+        { "type": "testimonial", "settings": { "rating": 5, "author": "Mary U.", "title": "Testimonial 2", "content": "<p>Share what your customers are saying about your products, customer service or shipping rates.</p>" } },
+        { "type": "testimonial", "settings": { "rating": 4, "author": "Joshua A.", "title": "Testimonial 3", "content": "<p>Share what your customers are saying about your products, customer service or shipping rates.</p>" } }
+      ],
+      "settings": { "text_alignment": "left" }
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,521 @@
+{% comment %}
+  Dream Decor — Sleep Bundle Builder
+  File: sections/bundle-builder.liquid
+  
+  HOW TO USE:
+  1. Add this section to your theme
+  2. Click "Add block" → add Size Option blocks and Bundle Option blocks  
+  3. For each block: select the Product, then copy the Variant ID from the 
+     product URL in Shopify Admin and paste it in "Variant ID" field
+     
+  HOW TO FIND VARIANT ID:
+  Go to Shopify Admin → Products → click your product → click a variant
+  The URL will show: /variants/XXXXXXXXXX — copy that number
+{% endcomment %}
+
+{%- assign sid = section.id -%}
+
+<div id="bb-{{ sid }}" class="bb-root">
+  <div class="bb-wrap">
+
+    {%- if section.settings.title != blank -%}
+    <div class="bb-head">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="bb-eyebrow">{{ section.settings.eyebrow }}</p>
+      {%- endif -%}
+      <h2 class="bb-title">{{ section.settings.title }}</h2>
+      {%- if section.settings.subtitle != blank -%}
+        <p class="bb-subtitle">{{ section.settings.subtitle }}</p>
+      {%- endif -%}
+    </div>
+    {%- endif -%}
+
+    <div class="bb-steps">
+      <div class="bb-si"><div class="bb-sc is-active" id="bb-{{ sid }}-d1">1</div><span class="bb-sl is-active" id="bb-{{ sid }}-l1">Size</span></div>
+      <div class="bb-sline" id="bb-{{ sid }}-ln1"></div>
+      <div class="bb-si"><div class="bb-sc" id="bb-{{ sid }}-d2">2</div><span class="bb-sl" id="bb-{{ sid }}-l2">Bundle</span></div>
+      <div class="bb-sline" id="bb-{{ sid }}-ln2"></div>
+      <div class="bb-si"><div class="bb-sc" id="bb-{{ sid }}-d3">3</div><span class="bb-sl" id="bb-{{ sid }}-l3">Review</span></div>
+    </div>
+
+    <div class="bb-card">
+
+      <!-- STEP 1: SIZE -->
+      <div class="bb-panel is-active" id="bb-{{ sid }}-s1">
+        <p class="bb-ph">{{ section.settings.step1_title | default: 'What size bed do you have?' }}</p>
+        <p class="bb-ps">{{ section.settings.step1_sub | default: 'Choose your bed size.' }}</p>
+        <div class="bb-opts" id="bb-{{ sid }}-og-size">
+          {%- assign has_sizes = false -%}
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'size_option' -%}
+              {%- assign has_sizes = true -%}
+              {%- assign _vid = block.settings.variant_id | strip -%}
+              {%- assign _price_display = block.settings.price_display | strip -%}
+              {%- assign _vprice = 0 -%}
+              {%- if block.settings.product != blank -%}
+                {%- assign _p = all_products[block.settings.product] -%}
+                {%- if _p != empty and _p != nil -%}
+                  {%- assign _vprice = _p.selected_or_first_available_variant.price -%}
+                  {%- if _vid == blank -%}
+                    {%- assign _vid = _p.selected_or_first_available_variant.id -%}
+                  {%- endif -%}
+                  {%- if _price_display == blank -%}
+                    {%- assign _price_display = _vprice | money -%}
+                  {%- endif -%}
+                {%- endif -%}
+              {%- endif -%}
+
+              <div class="bb-opt{% if _vid == blank %} bb-unlinked{% endif %}"
+                data-vid="{{ _vid }}"
+                data-name="{{ block.settings.label | escape }}"
+                data-price="{{ _price_display | escape }}"
+                data-cents="{{ _vprice }}"
+                {{ block.shopify_attributes }}>
+                <span class="bb-radio"><span class="bb-rdot"></span></span>
+                <span class="bb-ob">
+                  <span class="bb-on">{{ block.settings.label }}
+                    {%- if block.settings.badge != blank -%}<span class="bb-badge">{{ block.settings.badge }}</span>{%- endif -%}
+                    {%- if _vid == blank -%}<span class="bb-needprod">⚠ Add Variant ID</span>{%- endif -%}
+                  </span>
+                  {%- if block.settings.description != blank -%}<span class="bb-od">{{ block.settings.description }}</span>{%- endif -%}
+                </span>
+                <span class="bb-op">
+                  {%- if _vid == blank -%}<small style="color:#C40839">Missing ID</small>
+                  {%- elsif _price_display != blank -%}{{ _price_display }}{%- if block.settings.price_note != blank -%}<small>{{ block.settings.price_note }}</small>{%- endif -%}
+                  {%- endif -%}
+                </span>
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+          {%- unless has_sizes -%}
+            <div class="bb-setup-msg">👈 Click <strong>Add block → Size Option</strong> in the left panel, then fill in the Variant ID for each size.</div>
+          {%- endunless -%}
+        </div>
+        <div class="bb-row">
+          <button class="bb-next" id="bb-{{ sid }}-n1" disabled>{{ section.settings.step1_cta | default: 'Next: Choose Bundle' }} →</button>
+        </div>
+      </div>
+
+      <!-- STEP 2: BUNDLE -->
+      <div class="bb-panel" id="bb-{{ sid }}-s2">
+        <p class="bb-ph">{{ section.settings.step2_title | default: 'Which bundle suits you?' }}</p>
+        <p class="bb-ps">{{ section.settings.step2_sub | default: 'All bundles include the adjustable base + mattress.' }}</p>
+        <div class="bb-opts" id="bb-{{ sid }}-og-bundle">
+          {%- assign has_bundles = false -%}
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'bundle_option' -%}
+              {%- assign has_bundles = true -%}
+              {%- assign _vid = block.settings.variant_id | strip -%}
+              {%- assign _price_display = block.settings.price_display | strip -%}
+              {%- assign _vprice = 0 -%}
+              {%- if block.settings.product != blank -%}
+                {%- assign _p = all_products[block.settings.product] -%}
+                {%- if _p != empty and _p != nil -%}
+                  {%- assign _vprice = _p.selected_or_first_available_variant.price -%}
+                  {%- if _vid == blank -%}
+                    {%- assign _vid = _p.selected_or_first_available_variant.id -%}
+                  {%- endif -%}
+                  {%- if _price_display == blank -%}
+                    {%- assign _price_display = _vprice | money -%}
+                  {%- endif -%}
+                {%- endif -%}
+              {%- endif -%}
+
+              <div class="bb-opt{% if _vid == blank %} bb-unlinked{% endif %}"
+                data-vid="{{ _vid }}"
+                data-name="{{ block.settings.label | escape }}"
+                data-price="{{ _price_display | escape }}"
+                data-cents="{{ _vprice }}"
+                data-includes="{{ block.settings.includes | escape }}"
+                {{ block.shopify_attributes }}>
+                <span class="bb-radio"><span class="bb-rdot"></span></span>
+                <span class="bb-ob">
+                  <span class="bb-on">{{ block.settings.label }}
+                    {%- if block.settings.badge != blank -%}<span class="bb-badge{% if block.settings.badge_green %} bb-badge-g{% endif %}">{{ block.settings.badge }}</span>{%- endif -%}
+                    {%- if _vid == blank -%}<span class="bb-needprod">⚠ Add Variant ID</span>{%- endif -%}
+                  </span>
+                  {%- if block.settings.description != blank -%}<span class="bb-od">{{ block.settings.description }}</span>{%- endif -%}
+                </span>
+                <span class="bb-op">
+                  {%- if _vid == blank -%}<small style="color:#C40839">Missing ID</small>
+                  {%- elsif _price_display != blank -%}{{ _price_display }}{%- if block.settings.price_note != blank -%}<small>{{ block.settings.price_note }}</small>{%- endif -%}
+                  {%- endif -%}
+                </span>
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+          {%- unless has_bundles -%}
+            <div class="bb-setup-msg">👈 Click <strong>Add block → Bundle Option</strong> in the left panel, then fill in the Variant ID.</div>
+          {%- endunless -%}
+        </div>
+        <div class="bb-row">
+          <button class="bb-back" id="bb-{{ sid }}-b2">← Back</button>
+          <button class="bb-next" id="bb-{{ sid }}-n2" disabled>{{ section.settings.step2_cta | default: 'Review Order' }} →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: REVIEW -->
+      <div class="bb-panel" id="bb-{{ sid }}-s3">
+        <p class="bb-ph">{{ section.settings.step3_title | default: 'Review your bundle' }}</p>
+        <p class="bb-ps">{{ section.settings.step3_sub | default: 'Everything looks good? Add it to your cart.' }}</p>
+        <div class="bb-summary">
+          <div class="bb-sr"><span class="bb-sk">Bed Size</span><span class="bb-sv" id="bb-{{ sid }}-rv-size">—</span></div>
+          <div class="bb-sr"><span class="bb-sk">Bundle</span><span class="bb-sv" id="bb-{{ sid }}-rv-bundle">—</span></div>
+          <div class="bb-sr"><span class="bb-sk">Includes</span><span class="bb-sv" id="bb-{{ sid }}-rv-inc">—</span></div>
+          <div class="bb-sr"><span class="bb-sk">Delivery</span><span class="bb-sv bb-green">{{ section.settings.delivery | default: 'Free · 3–5 Business Days' }}</span></div>
+        </div>
+        <div class="bb-total">
+          <span class="bb-tk">Total</span>
+          <span class="bb-tv" id="bb-{{ sid }}-rv-total">—</span>
+        </div>
+        {%- if section.settings.show_perks -%}
+        <div class="bb-perks">
+          {%- if section.settings.perk1 != blank -%}<span>{{ section.settings.perk1 }}</span>{%- endif -%}
+          {%- if section.settings.perk2 != blank -%}<span class="bb-sep">|</span><span>{{ section.settings.perk2 }}</span>{%- endif -%}
+          {%- if section.settings.perk3 != blank -%}<span class="bb-sep">|</span><span>{{ section.settings.perk3 }}</span>{%- endif -%}
+        </div>
+        {%- endif -%}
+        <div class="bb-row">
+          <button class="bb-back" id="bb-{{ sid }}-b3">← Back</button>
+          <button class="bb-atc" id="bb-{{ sid }}-atc">🛒 {{ section.settings.atc_text | default: 'Add Bundle to Cart' }}</button>
+        </div>
+        <div class="bb-msg bb-ok"  id="bb-{{ sid }}-ok">✅ Bundle added to cart! <a href="/cart">View cart →</a></div>
+        <div class="bb-msg bb-err" id="bb-{{ sid }}-err"></div>
+      </div>
+
+    </div><!-- /card -->
+  </div>
+</div>
+
+<style>
+#bb-{{ sid }}{--a:{{ section.settings.accent|default:'#C40839' }};--bg:{{ section.settings.bg|default:'#faf9f7' }};--ink:#1a1815;--mid:#6b6560;--bdr:#e4ddd4;--grn:#3d7a56;--red:#C40839;--t:.22s ease;background:var(--bg);font-family:inherit}
+#bb-{{ sid }} *,#bb-{{ sid }} *::before,#bb-{{ sid }} *::after{box-sizing:border-box;margin:0;padding:0}
+#bb-{{ sid }} .bb-wrap{max-width:{{ section.settings.max_width|default:560 }}px;margin:0 auto;padding:{{ section.settings.pt|default:52 }}px 20px {{ section.settings.pb|default:52 }}px}
+#bb-{{ sid }} .bb-head{text-align:center;margin-bottom:24px}
+#bb-{{ sid }} .bb-eyebrow{font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--a);margin-bottom:8px}
+#bb-{{ sid }} .bb-title{font-size:{{ section.settings.title_size|default:28 }}px;font-weight:{{ section.settings.title_weight|default:'700' }};color:var(--ink);line-height:1.2}
+#bb-{{ sid }} .bb-subtitle{font-size:13px;color:var(--mid);margin-top:7px;line-height:1.55}
+#bb-{{ sid }} .bb-steps{display:flex;align-items:center;justify-content:center;margin-bottom:22px}
+#bb-{{ sid }} .bb-si{display:flex;flex-direction:column;align-items:center;gap:4px}
+#bb-{{ sid }} .bb-sc{width:30px;height:30px;border-radius:50%;border:2px solid var(--bdr);background:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#aaa;transition:all var(--t)}
+#bb-{{ sid }} .bb-sc.is-active{border-color:var(--a);background:var(--a);color:#fff}
+#bb-{{ sid }} .bb-sc.is-done{border-color:var(--a);background:var(--a);color:#fff;font-size:0}
+#bb-{{ sid }} .bb-sc.is-done::after{content:'✓';font-size:13px}
+#bb-{{ sid }} .bb-sl{font-size:11px;font-weight:500;color:#aaa;transition:color var(--t)}
+#bb-{{ sid }} .bb-sl.is-active{color:var(--a);font-weight:600}
+#bb-{{ sid }} .bb-sline{flex:1;height:2px;background:var(--bdr);margin:0 8px 16px;max-width:60px;transition:background var(--t)}
+#bb-{{ sid }} .bb-sline.is-done{background:var(--a)}
+#bb-{{ sid }} .bb-card{background:#fff;border:1px solid var(--bdr);border-radius:14px;padding:26px;box-shadow:0 2px 18px rgba(0,0,0,.07)}
+#bb-{{ sid }} .bb-panel{display:none;animation:bb-up .28s ease both}
+#bb-{{ sid }} .bb-panel.is-active{display:block}
+@keyframes bb-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+#bb-{{ sid }} .bb-ph{font-size:{{ section.settings.step_heading_size|default:17 }}px;font-weight:{{ section.settings.step_heading_weight|default:'700' }};color:var(--ink);margin-bottom:3px}
+#bb-{{ sid }} .bb-ps{font-size:13px;color:var(--mid);margin-bottom:16px;line-height:1.5}
+#bb-{{ sid }} .bb-opts{display:flex;flex-direction:column;gap:9px}
+#bb-{{ sid }} .bb-opt{display:flex;align-items:center;gap:12px;padding:13px 14px;border:2px solid var(--bdr);border-radius:10px;cursor:pointer;transition:border-color var(--t),background var(--t),box-shadow var(--t);user-select:none}
+#bb-{{ sid }} .bb-opt:hover{border-color:var(--a);background:#fff0f3}
+#bb-{{ sid }} .bb-opt.is-sel{border-color:var(--a);background:#fff0f3;box-shadow:0 0 0 3px rgba(196,8,57,.15)}
+#bb-{{ sid }} .bb-unlinked{border-color:#f5b8c4;background:#fff5f7;cursor:default}
+#bb-{{ sid }} .bb-unlinked:hover{border-color:#f5b8c4;background:#fff5f7}
+#bb-{{ sid }} .bb-radio{width:18px;height:18px;border-radius:50%;border:2px solid var(--bdr);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:border-color var(--t)}
+#bb-{{ sid }} .bb-opt.is-sel .bb-radio{border-color:var(--a)}
+#bb-{{ sid }} .bb-rdot{width:9px;height:9px;border-radius:50%;background:var(--a);transform:scale(0);transition:transform var(--t)}
+#bb-{{ sid }} .bb-opt.is-sel .bb-rdot{transform:scale(1)}
+#bb-{{ sid }} .bb-ob{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#bb-{{ sid }} .bb-on{font-size:14px;font-weight:600;color:var(--ink);display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+#bb-{{ sid }} .bb-od{font-size:12px;color:var(--mid);line-height:1.4}
+#bb-{{ sid }} .bb-op{font-size:14px;font-weight:700;color:var(--ink);text-align:right;white-space:nowrap;flex-shrink:0;line-height:1.3}
+#bb-{{ sid }} .bb-op small{display:block;font-size:11px;font-weight:400;color:var(--mid)}
+#bb-{{ sid }} .bb-badge{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:4px;background:var(--a);color:#fff}
+#bb-{{ sid }} .bb-badge.bb-badge-g{background:var(--grn)}
+#bb-{{ sid }} .bb-needprod{font-size:10px;font-weight:600;background:#fde8ed;color:#C40839;padding:2px 7px;border-radius:4px;border:1px solid #f5b8c4}
+#bb-{{ sid }} .bb-setup-msg{font-size:13px;color:#C40839;padding:14px;background:#fff5f7;border-radius:8px;border:1px solid #f5b8c4;line-height:1.6}
+#bb-{{ sid }} .bb-row{display:flex;gap:9px;margin-top:20px}
+#bb-{{ sid }} .bb-back{background:none;border:1.5px solid var(--bdr);border-radius:8px;padding:11px 16px;font-size:13px;font-weight:500;color:var(--mid);cursor:pointer;transition:all var(--t);font-family:inherit;white-space:nowrap}
+#bb-{{ sid }} .bb-back:hover{border-color:var(--ink);color:var(--ink)}
+#bb-{{ sid }} .bb-next{flex:1;background:#c8c2bb;color:#fff;border:none;border-radius:8px;padding:13px 18px;font-size:14px;font-weight:600;cursor:not-allowed;transition:all var(--t);font-family:inherit}
+#bb-{{ sid }} .bb-next.is-ready{background:var(--ink);cursor:pointer}
+#bb-{{ sid }} .bb-next.is-ready:hover{background:#2c2926;transform:translateY(-1px)}
+#bb-{{ sid }} .bb-atc{flex:1;background:var(--a);color:#fff;border:none;border-radius:8px;padding:14px 18px;font-size:15px;font-weight:700;cursor:pointer;transition:all var(--t);font-family:inherit}
+#bb-{{ sid }} .bb-atc:hover{filter:brightness(.9);transform:translateY(-1px);box-shadow:0 4px 20px rgba(196,8,57,.35)}
+#bb-{{ sid }} .bb-atc:disabled{opacity:.5;cursor:not-allowed;transform:none;filter:none}
+#bb-{{ sid }} .bb-summary{display:flex;flex-direction:column;gap:7px;margin-bottom:13px}
+#bb-{{ sid }} .bb-sr{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:9px 13px;background:var(--bg);border-radius:7px;font-size:13px}
+#bb-{{ sid }} .bb-sk{color:var(--mid);flex-shrink:0}
+#bb-{{ sid }} .bb-sv{font-weight:600;color:var(--ink);text-align:right}
+#bb-{{ sid }} .bb-green{color:var(--grn)!important}
+#bb-{{ sid }} .bb-total{display:flex;justify-content:space-between;align-items:center;padding:13px 14px;margin-bottom:13px;background:#fff0f3;border:1.5px solid var(--a);border-radius:8px}
+#bb-{{ sid }} .bb-tk{font-size:14px;font-weight:700}
+#bb-{{ sid }} .bb-tv{font-size:1.25rem;font-weight:800;color:var(--a)}
+#bb-{{ sid }} .bb-perks{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:13px;font-size:12px;color:var(--mid)}
+#bb-{{ sid }} .bb-sep{color:var(--bdr)}
+#bb-{{ sid }} .bb-msg{display:none;padding:11px 13px;border-radius:8px;margin-top:12px;font-size:13px;line-height:1.5}
+#bb-{{ sid }} .bb-msg.is-show{display:block;animation:bb-up .3s ease both}
+#bb-{{ sid }} .bb-ok{background:#f0faf4;border:1px solid #aad5b5;border-left:4px solid var(--grn);color:var(--grn)}
+#bb-{{ sid }} .bb-ok a{color:var(--grn);font-weight:700}
+#bb-{{ sid }} .bb-err{background:#fff0f3;border:1px solid #f5b8c4;border-left:4px solid var(--red);color:var(--red)}
+#bb-{{ sid }} .bb-err a{color:var(--red);font-weight:700}
+@media(max-width:480px){#bb-{{ sid }} .bb-card{padding:18px 14px}#bb-{{ sid }} .bb-sline{max-width:36px}}
+</style>
+
+<script>
+(function(){
+  var S = '{{ sid }}';
+  function el(id){ return document.getElementById('bb-'+S+'-'+id); }
+
+  var state = {
+    size:   { vid:null, name:null, cents:0, price:null },
+    bundle: { vid:null, name:null, cents:0, price:null, includes:null }
+  };
+
+  function wireGroup(groupId, stateKey, nextBtnId){
+    var g = document.getElementById('bb-'+S+'-og-'+groupId);
+    if(!g) return;
+    g.querySelectorAll('.bb-opt:not(.bb-unlinked)').forEach(function(opt){
+      opt.addEventListener('click', function(){
+        g.querySelectorAll('.bb-opt').forEach(function(o){ o.classList.remove('is-sel'); });
+        opt.classList.add('is-sel');
+        state[stateKey].vid      = (opt.dataset.vid||'').trim();
+        state[stateKey].name     = opt.dataset.name||'';
+        state[stateKey].cents    = parseInt(opt.dataset.cents||0,10);
+        state[stateKey].price    = opt.dataset.price||'';
+        if(stateKey==='bundle') state.bundle.includes = opt.dataset.includes||'';
+        var nb = el(nextBtnId);
+        if(nb){ nb.disabled=false; nb.classList.add('is-ready'); }
+      });
+    });
+  }
+
+  function goStep(n){
+    [1,2,3].forEach(function(i){
+      var p=el('s'+i), d=el('d'+i), l=el('l'+i), ln=el('ln'+i);
+      if(p) p.classList.remove('is-active');
+      if(d) d.classList.remove('is-active','is-done');
+      if(l) l.classList.remove('is-active');
+      if(ln) ln.classList.remove('is-done');
+      if(i<n){
+        if(d) d.classList.add('is-done');
+        if(ln) ln.classList.add('is-done');
+      }
+    });
+    var ap=el('s'+n), ad=el('d'+n), al=el('l'+n);
+    if(ap) ap.classList.add('is-active');
+    if(ad) ad.classList.add('is-active');
+    if(al) al.classList.add('is-active');
+    if(n===3) fillReview();
+    var root=document.getElementById('bb-'+S);
+    if(root) window.scrollTo({top:Math.max(0,root.getBoundingClientRect().top+window.pageYOffset-72),behavior:'smooth'});
+  }
+
+  function fillReview(){
+    var rs=el('rv-size'), rb=el('rv-bundle'), ri=el('rv-inc'), rt=el('rv-total');
+    if(rs) rs.textContent = state.size.name||'—';
+    if(rb) rb.textContent = state.bundle.name||'—';
+    if(ri) ri.textContent = state.bundle.includes||'—';
+    if(rt){
+      var total = state.size.cents + state.bundle.cents;
+      if(total>0){
+        rt.textContent = '$'+(total/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+      } else {
+        rt.textContent = state.bundle.price || state.size.price || '—';
+      }
+    }
+  }
+
+  function addToCart(){
+    var btn=el('atc'), okEl=el('ok'), errEl=el('err');
+    if(!btn) return;
+    okEl.classList.remove('is-show');
+    errEl.classList.remove('is-show');
+
+    var items = [];
+    if(state.size.vid){
+      items.push({ id: state.size.vid, quantity:1, properties:{'Bundle':state.bundle.name,'Size':state.size.name} });
+    }
+    if(state.bundle.vid){
+      items.push({ id: state.bundle.vid, quantity:1, properties:{'Bundle':state.bundle.name,'Size':state.size.name} });
+    }
+
+    if(items.length===0){
+      errEl.innerHTML = '⚠ No variant IDs found. Please enter the <strong>Variant ID</strong> for each Size Option and Bundle Option block in the theme editor panel.';
+      errEl.classList.add('is-show');
+      return;
+    }
+
+    var orig = btn.innerHTML;
+    btn.disabled = true;
+    btn.textContent = 'Adding…';
+
+    fetch('/cart/add.js',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Accept':'application/json','X-Requested-With':'XMLHttpRequest'},
+      body:JSON.stringify({items:items})
+    })
+    .then(function(r){ return r.json().then(function(d){ return {ok:r.ok,d:d}; }); })
+    .then(function(r){
+      if(!r.ok){
+        var msg = r.d.description||r.d.message||'Cart error';
+        if(msg.toLowerCase().indexOf('cannot find variant')>-1||msg.toLowerCase().indexOf('unavailable')>-1){
+          msg = 'This item is out of stock. Please call {{ section.settings.phone|default:"413-747-0300" }} to order.';
+        }
+        throw new Error(msg);
+      }
+      return fetch('/cart.js').then(function(r2){ return r2.json(); }).then(function(cart){
+        var c=cart.item_count;
+        ['.cart-count-bubble span:not(.visually-hidden)','.cart-count-bubble','[data-cart-count]',
+         '.header__cart-count','.cart__count','#CartCount','.cart-link__bubble-num','[data-item-count]'
+        ].forEach(function(s){ document.querySelectorAll(s).forEach(function(e){ e.textContent=c; }); });
+        ['cart:refresh','cart:updated','theme:cart:add'].forEach(function(ev){
+          document.dispatchEvent(new CustomEvent(ev,{bubbles:true,detail:cart}));
+        });
+      });
+    })
+    .then(function(){
+      btn.innerHTML = '✓ Added to Cart!';
+      btn.style.background = '#3d7a56';
+      btn.disabled = false;
+      okEl.classList.add('is-show');
+    })
+    .catch(function(err){
+      btn.innerHTML = orig;
+      btn.disabled = false;
+      errEl.innerHTML = '⚠ '+err.message+' <a href="/cart">Try again</a> or call {{ section.settings.phone|default:"413-747-0300" }}.';
+      errEl.classList.add('is-show');
+    });
+  }
+
+  wireGroup('size','size','n1');
+  wireGroup('bundle','bundle','n2');
+  var n1=el('n1'); if(n1) n1.addEventListener('click',function(){ goStep(2); });
+  var n2=el('n2'); if(n2) n2.addEventListener('click',function(){ goStep(3); });
+  var b2=el('b2'); if(b2) b2.addEventListener('click',function(){ goStep(1); });
+  var b3=el('b3'); if(b3) b3.addEventListener('click',function(){ goStep(2); });
+  var atc=el('atc'); if(atc) atc.addEventListener('click',addToCart);
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Bundle Builder",
+  "tag": "section",
+  "settings": [
+    { "type": "header", "content": "Header" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow text", "default": "Dream Decor — Springfield, MA" },
+    { "type": "text", "id": "title", "label": "Title", "default": "Build Your Sleep Bundle" },
+    { "type": "textarea", "id": "subtitle", "label": "Subtitle", "default": "Adjustable base + mattress of your choice. Free delivery · 0% financing." },
+    { "type": "header", "content": "Step Text" },
+    { "type": "text", "id": "step1_title", "label": "Step 1 heading", "default": "What size bed do you have?" },
+    { "type": "text", "id": "step1_sub", "label": "Step 1 subheading", "default": "Choose your bed size." },
+    { "type": "text", "id": "step1_cta", "label": "Step 1 button", "default": "Next: Choose Bundle" },
+    { "type": "text", "id": "step2_title", "label": "Step 2 heading", "default": "Which bundle suits you?" },
+    { "type": "text", "id": "step2_sub", "label": "Step 2 subheading", "default": "All bundles include the adjustable base + mattress." },
+    { "type": "text", "id": "step2_cta", "label": "Step 2 button", "default": "Review Order" },
+    { "type": "text", "id": "step3_title", "label": "Step 3 heading", "default": "Review your bundle" },
+    { "type": "text", "id": "step3_sub", "label": "Step 3 subheading", "default": "Everything looks good? Add it to your cart." },
+    { "type": "text", "id": "atc_text", "label": "Add to Cart button", "default": "Add Bundle to Cart" },
+    { "type": "text", "id": "delivery", "label": "Delivery text", "default": "Free · 3–5 Business Days" },
+    { "type": "header", "content": "Trust Badges" },
+    { "type": "checkbox", "id": "show_perks", "label": "Show trust badges", "default": true },
+    { "type": "text", "id": "perk1", "label": "Perk 1", "default": "🛡 30-Night Guarantee" },
+    { "type": "text", "id": "perk2", "label": "Perk 2", "default": "💳 0% APR Financing" },
+    { "type": "text", "id": "perk3", "label": "Perk 3", "default": "🔒 Secure Checkout" },
+    { "type": "text", "id": "phone", "label": "Phone number", "default": "413-747-0300" },
+    { "type": "header", "content": "Typography" },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Title font size (px)",
+      "min": 18,
+      "max": 52,
+      "step": 1,
+      "default": 28
+    },
+    {
+      "type": "select",
+      "id": "title_weight",
+      "label": "Title font weight",
+      "options": [
+        { "value": "400", "label": "Regular (400)" },
+        { "value": "500", "label": "Medium (500)" },
+        { "value": "600", "label": "Semi Bold (600)" },
+        { "value": "700", "label": "Bold (700)" },
+        { "value": "800", "label": "Extra Bold (800)" },
+        { "value": "900", "label": "Black (900)" }
+      ],
+      "default": "700"
+    },
+    {
+      "type": "range",
+      "id": "step_heading_size",
+      "label": "Step heading font size (px)",
+      "min": 12,
+      "max": 28,
+      "step": 1,
+      "default": 17
+    },
+    {
+      "type": "select",
+      "id": "step_heading_weight",
+      "label": "Step heading font weight",
+      "options": [
+        { "value": "400", "label": "Regular (400)" },
+        { "value": "500", "label": "Medium (500)" },
+        { "value": "600", "label": "Semi Bold (600)" },
+        { "value": "700", "label": "Bold (700)" },
+        { "value": "800", "label": "Extra Bold (800)" }
+      ],
+      "default": "700"
+    },
+    { "type": "header", "content": "Design" },
+    { "type": "color", "id": "accent", "label": "Accent color", "default": "#C40839" },
+    { "type": "color", "id": "bg", "label": "Background", "default": "#faf9f7" },
+    { "type": "range", "id": "max_width", "label": "Max width (px)", "min": 400, "max": 800, "step": 20, "default": 560 },
+    { "type": "range", "id": "pt", "label": "Padding top (px)", "min": 0, "max": 100, "step": 4, "default": 52 },
+    { "type": "range", "id": "pb", "label": "Padding bottom (px)", "min": 0, "max": 100, "step": 4, "default": 52 }
+  ],
+  "blocks": [
+    {
+      "type": "size_option",
+      "name": "Size Option",
+      "settings": [
+        { "type": "product", "id": "product", "label": "Product", "info": "Select the product for this size." },
+        { "type": "text", "id": "variant_id", "label": "Variant ID ★ REQUIRED", "info": "Go to Shopify Admin → Products → click your product → click the variant → copy the number from the URL ending in /variants/XXXXXXXXXX" },
+        { "type": "text", "id": "label", "label": "Label", "default": "Queen" },
+        { "type": "text", "id": "description", "label": "Description", "default": "60\" × 80\" — most popular for couples" },
+        { "type": "text", "id": "price_display", "label": "Price (e.g. $599)", "info": "Leave blank to auto-use product price." },
+        { "type": "text", "id": "price_note", "label": "Price note", "default": "starting at" },
+        { "type": "text", "id": "badge", "label": "Badge (optional)" }
+      ]
+    },
+    {
+      "type": "bundle_option",
+      "name": "Bundle Option",
+      "settings": [
+        { "type": "product", "id": "product", "label": "Product", "info": "Select the product for this bundle." },
+        { "type": "text", "id": "variant_id", "label": "Variant ID ★ REQUIRED", "info": "Go to Shopify Admin → Products → click your product → click the variant → copy the number from the URL ending in /variants/XXXXXXXXXX" },
+        { "type": "text", "id": "label", "label": "Bundle name", "default": "Classic Bundle" },
+        { "type": "text", "id": "description", "label": "Description", "default": "Hybrid mattress + Malani Adjustable Power Base" },
+        { "type": "text", "id": "includes", "label": "What's included (summary)", "default": "Hybrid mattress + Adjustable base" },
+        { "type": "text", "id": "price_display", "label": "Price (e.g. $899)", "info": "Leave blank to auto-use product price." },
+        { "type": "text", "id": "price_note", "label": "Price note", "default": "or $50/mo" },
+        { "type": "text", "id": "badge", "label": "Badge (optional)" },
+        { "type": "checkbox", "id": "badge_green", "label": "Green badge", "default": false }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Bundle Builder",
+      "blocks": [
+        { "type": "size_option", "settings": { "label": "Twin",  "description": "38\" × 75\" — single sleepers", "price_note": "starting at" } },
+        { "type": "size_option", "settings": { "label": "Full",  "description": "54\" × 75\" — solo adults", "price_note": "starting at" } },
+        { "type": "size_option", "settings": { "label": "Queen", "description": "60\" × 80\" — most popular", "price_note": "starting at", "badge": "Popular" } },
+        { "type": "size_option", "settings": { "label": "King",  "description": "76\" × 80\" — maximum comfort", "price_note": "starting at" } },
+        { "type": "bundle_option", "settings": { "label": "Comfort Bundle", "description": "Memory foam mattress + Adjustable base", "includes": "Memory foam mattress + Adjustable base", "price_note": "or $33/mo" } },
+        { "type": "bundle_option", "settings": { "label": "Classic Bundle", "description": "Hybrid mattress + Adjustable base", "includes": "Hybrid mattress + Adjustable base", "price_note": "or $50/mo", "badge": "Best Seller" } },
+        { "type": "bundle_option", "settings": { "label": "Luxury Bundle", "description": "Luxury hybrid + Adjustable base + 2 pillows", "includes": "Luxury hybrid + Adjustable base + 2 pillows", "price_note": "or $67/mo", "badge": "+ Free Pillows", "badge_green": true } }
+      ]
+    }
+  ]
+}
+{% endschema %}

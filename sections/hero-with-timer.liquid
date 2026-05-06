@@ -1,0 +1,838 @@
+{% comment %}
+  Hero Section with Countdown Timer - Complete Single File
+  Fully customizable from Shopify theme editor
+{% endcomment %}
+
+<style>
+  /* Hero Section with Timer Styles */
+  .hero-section-{{ section.id }} {
+    position: relative;
+    width: 100%;
+    min-height: {{ section.settings.hero_height }}px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .hero-section-{{ section.id }} .hero-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    {% if section.settings.background_type == 'gradient' %}
+      background: linear-gradient(
+        {{ section.settings.gradient_direction }}deg,
+        {{ section.settings.gradient_color_1 }} 0%,
+        {{ section.settings.gradient_color_2 }} 100%
+      );
+    {% elsif section.settings.background_type == 'color' %}
+      background-color: {{ section.settings.solid_bg_color }};
+    {% else %}
+      background-color: {{ section.settings.overlay_color }};
+    {% endif %}
+  }
+
+  .hero-section-{{ section.id }} .hero-image,
+  .hero-section-{{ section.id }} .hero-placeholder {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .hero-section-{{ section.id }} .hero-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  }
+
+  .hero-section-{{ section.id }} .hero-placeholder svg {
+    width: 100%;
+    height: 100%;
+    opacity: 0.3;
+  }
+
+  .hero-section-{{ section.id }} .hero-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    {% if section.settings.background_type == 'image' and section.settings.hero_image != blank %}
+      {% if section.settings.use_gradient_overlay %}
+        background: linear-gradient(
+          {{ section.settings.overlay_gradient_direction }}deg,
+          {{ section.settings.overlay_color }} 0%,
+          {{ section.settings.overlay_color_2 }} 100%
+        );
+      {% else %}
+        background-color: {{ section.settings.overlay_color }};
+      {% endif %}
+      opacity: {{ section.settings.overlay_opacity | divided_by: 100.0 }};
+    {% else %}
+      display: none;
+    {% endif %}
+  }
+
+  .hero-section-{{ section.id }} .hero-content-wrapper {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    padding: 60px 20px;
+  }
+
+  .hero-section-{{ section.id }} .hero-content {
+    margin: 0 auto;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .hero-section-{{ section.id }} .hero-content.container-small { max-width: 800px; }
+  .hero-section-{{ section.id }} .hero-content.container-medium { max-width: 1200px; }
+  .hero-section-{{ section.id }} .hero-content.container-large { max-width: 1400px; }
+  .hero-section-{{ section.id }} .hero-content.container-full { max-width: 100%; padding: 0 40px; }
+
+  /* Badge */
+  .hero-section-{{ section.id }} .hero-badge {
+    display: inline-block;
+    padding: 8px 20px;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    border-radius: 50px;
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: {{ section.settings.text_color }};
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    animation: pulse-{{ section.id }} 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-{{ section.id }} {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+
+  /* Heading */
+  .hero-section-{{ section.id }} .hero-heading {
+    font-size: {{ section.settings.heading_size }}px;
+    font-weight: {{ section.settings.heading_weight }};
+    line-height: 1.2;
+    color: {{ section.settings.text_color }};
+    margin: 0;
+    max-width: 900px;
+    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+  }
+
+  /* Subheading */
+  .hero-section-{{ section.id }} .hero-subheading {
+    font-size: {{ section.settings.text_size }}px;
+    line-height: 1.6;
+    color: {{ section.settings.text_color }};
+    margin: 0;
+    max-width: 700px;
+    opacity: 0.95;
+    text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.3);
+  }
+
+  /* Timer Styles */
+  .hero-section-{{ section.id }} .hero-timer {
+    margin: 20px 0;
+  }
+
+  .hero-section-{{ section.id }} .timer-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .hero-section-{{ section.id }} .timer-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 24px;
+    background-color: {{ section.settings.timer_bg_color }};
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    min-width: 90px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease;
+  }
+
+  .hero-section-{{ section.id }} .timer-box:hover {
+    transform: translateY(-5px);
+  }
+
+  .hero-section-{{ section.id }} .timer-number {
+    font-size: 42px;
+    font-weight: 700;
+    color: {{ section.settings.timer_text_color }};
+    line-height: 1;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+  }
+
+  .hero-section-{{ section.id }} .timer-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: {{ section.settings.timer_text_color }};
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 8px;
+    opacity: 0.9;
+  }
+
+  .hero-section-{{ section.id }} .timer-separator {
+    font-size: 32px;
+    font-weight: 700;
+    color: {{ section.settings.text_color }};
+    opacity: 0.7;
+    padding: 0 4px;
+  }
+
+  /* Buttons */
+  .hero-section-{{ section.id }} .hero-buttons {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+
+  .hero-section-{{ section.id }} .hero-button {
+    display: inline-block;
+    padding: 16px 40px;
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    border: none;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  }
+
+  .hero-section-{{ section.id }} .hero-button-primary {
+    background-color: {{ section.settings.button_bg_color }};
+    color: {{ section.settings.button_text_color }};
+  }
+
+  .hero-section-{{ section.id }} .hero-button-primary:hover {
+    background-color: {{ section.settings.button_hover_color }};
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+  }
+
+  .hero-section-{{ section.id }} .hero-button-secondary {
+    background-color: transparent;
+    color: {{ section.settings.text_color }};
+    border: 2px solid {{ section.settings.text_color }};
+  }
+
+  .hero-section-{{ section.id }} .hero-button-secondary:hover {
+    background-color: {{ section.settings.text_color }};
+    color: #000000;
+    transform: translateY(-2px);
+  }
+
+  /* Animations */
+  .hero-section-{{ section.id }} .hero-content > * {
+    animation: fadeInUp-{{ section.id }} 0.8s ease forwards;
+    opacity: 0;
+  }
+
+  .hero-section-{{ section.id }} .hero-badge { animation-delay: 0s; }
+  .hero-section-{{ section.id }} .hero-heading { animation-delay: 0.1s; }
+  .hero-section-{{ section.id }} .hero-subheading { animation-delay: 0.2s; }
+  .hero-section-{{ section.id }} .hero-timer { animation-delay: 0.3s; }
+  .hero-section-{{ section.id }} .hero-buttons { animation-delay: 0.4s; }
+
+  @keyframes fadeInUp-{{ section.id }} {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Responsive Design */
+  @media screen and (max-width: 1024px) {
+    .hero-section-{{ section.id }} .hero-heading {
+      font-size: calc({{ section.settings.heading_size }}px * 0.8);
+    }
+    .hero-section-{{ section.id }} .hero-subheading {
+      font-size: calc({{ section.settings.text_size }}px * 0.9);
+    }
+    .hero-section-{{ section.id }} .timer-number { font-size: 36px; }
+    .hero-section-{{ section.id }} .timer-box {
+      min-width: 80px;
+      padding: 16px 20px;
+    }
+  }
+
+  @media screen and (max-width: 768px) {
+    .hero-section-{{ section.id }} {
+      min-height: calc({{ section.settings.hero_height }}px * 0.8);
+    }
+    .hero-section-{{ section.id }} .hero-content-wrapper {
+      padding: 40px 16px;
+    }
+    .hero-section-{{ section.id }} .hero-heading {
+      font-size: calc({{ section.settings.heading_size }}px * 0.6);
+    }
+    .hero-section-{{ section.id }} .hero-subheading {
+      font-size: calc({{ section.settings.text_size }}px * 0.85);
+    }
+    .hero-section-{{ section.id }} .hero-badge {
+      font-size: 12px;
+      padding: 6px 16px;
+    }
+    .hero-section-{{ section.id }} .timer-container { gap: 8px; }
+    .hero-section-{{ section.id }} .timer-box {
+      min-width: 70px;
+      padding: 12px 16px;
+    }
+    .hero-section-{{ section.id }} .timer-number { font-size: 28px; }
+    .hero-section-{{ section.id }} .timer-label { font-size: 10px; }
+    .hero-section-{{ section.id }} .timer-separator { font-size: 24px; }
+    .hero-section-{{ section.id }} .hero-buttons {
+      flex-direction: column;
+      width: 100%;
+      gap: 12px;
+    }
+    .hero-section-{{ section.id }} .hero-button {
+      width: 100%;
+      max-width: 300px;
+      padding: 14px 32px;
+      font-size: 14px;
+    }
+  }
+
+  @media screen and (max-width: 480px) {
+    .hero-section-{{ section.id }} .hero-heading {
+      font-size: calc({{ section.settings.heading_size }}px * 0.45);
+    }
+    .hero-section-{{ section.id }} .hero-subheading {
+      font-size: calc({{ section.settings.text_size }}px * 0.8);
+    }
+    .hero-section-{{ section.id }} .timer-box {
+      min-width: 60px;
+      padding: 10px 12px;
+    }
+    .hero-section-{{ section.id }} .timer-number { font-size: 24px; }
+    .hero-section-{{ section.id }} .timer-separator {
+      font-size: 20px;
+      padding: 0 2px;
+    }
+  }
+</style>
+
+<section class="hero-section-{{ section.id }}">
+  <div class="hero-background">
+    {% if section.settings.background_type == 'image' and section.settings.hero_image != blank %}
+      <img 
+        src="{{ section.settings.hero_image | image_url: width: 2000 }}"
+        srcset="{{ section.settings.hero_image | image_url: width: 500 }} 500w,
+                {{ section.settings.hero_image | image_url: width: 1000 }} 1000w,
+                {{ section.settings.hero_image | image_url: width: 1500 }} 1500w,
+                {{ section.settings.hero_image | image_url: width: 2000 }} 2000w"
+        sizes="100vw"
+        alt="{{ section.settings.hero_image.alt | escape }}"
+        class="hero-image"
+        loading="eager"
+      >
+    {% endif %}
+    <div class="hero-overlay"></div>
+  </div>
+
+  <div class="hero-content-wrapper">
+    <div class="hero-content container-{{ section.settings.container_width }}">
+      
+      {% if section.settings.show_badge and section.settings.badge_text != blank %}
+        <div class="hero-badge">
+          {{ section.settings.badge_text }}
+        </div>
+      {% endif %}
+
+      {% if section.settings.heading != blank %}
+        {% assign heading_tag = section.settings.heading_tag | default: 'h1' %}
+        <{{ heading_tag }} class="hero-heading">
+          {{ section.settings.heading }}
+        </{{ heading_tag }}>
+      {% endif %}
+
+      {% if section.settings.subheading != blank %}
+        <p class="hero-subheading">
+          {{ section.settings.subheading }}
+        </p>
+      {% endif %}
+
+      {% if section.settings.show_timer %}
+        <div class="hero-timer">
+          <div class="timer-container" data-timer-end="{{ section.settings.timer_end_date }}" data-section-id="{{ section.id }}">
+            <div class="timer-box">
+              <span class="timer-number" data-timer="days">00</span>
+              <span class="timer-label">{{ section.settings.days_text }}</span>
+            </div>
+            <div class="timer-separator">:</div>
+            <div class="timer-box">
+              <span class="timer-number" data-timer="hours">00</span>
+              <span class="timer-label">{{ section.settings.hours_text }}</span>
+            </div>
+            <div class="timer-separator">:</div>
+            <div class="timer-box">
+              <span class="timer-number" data-timer="minutes">00</span>
+              <span class="timer-label">{{ section.settings.minutes_text }}</span>
+            </div>
+            <div class="timer-separator">:</div>
+            <div class="timer-box">
+              <span class="timer-number" data-timer="seconds">00</span>
+              <span class="timer-label">{{ section.settings.seconds_text }}</span>
+            </div>
+          </div>
+        </div>
+      {% endif %}
+
+      {% if section.settings.button_text != blank %}
+        <div class="hero-buttons">
+          <a href="{{ section.settings.button_link }}" class="hero-button hero-button-primary">
+            {{ section.settings.button_text }}
+          </a>
+          
+          {% if section.settings.button_text_2 != blank %}
+            <a href="{{ section.settings.button_link_2 }}" class="hero-button hero-button-secondary">
+              {{ section.settings.button_text_2 }}
+            </a>
+          {% endif %}
+        </div>
+      {% endif %}
+
+    </div>
+  </div>
+</section>
+
+<script>
+  (function() {
+    class HeroTimer {
+      constructor(element) {
+        this.element = element;
+        this.endDate = new Date(element.dataset.timerEnd).getTime();
+        this.daysEl = element.querySelector('[data-timer="days"]');
+        this.hoursEl = element.querySelector('[data-timer="hours"]');
+        this.minutesEl = element.querySelector('[data-timer="minutes"]');
+        this.secondsEl = element.querySelector('[data-timer="seconds"]');
+        
+        this.init();
+      }
+
+      init() {
+        if (isNaN(this.endDate)) {
+          console.error('Invalid timer end date');
+          return;
+        }
+        
+        this.updateTimer();
+        this.interval = setInterval(() => this.updateTimer(), 1000);
+      }
+
+      updateTimer() {
+        const now = new Date().getTime();
+        const distance = this.endDate - now;
+
+        if (distance < 0) {
+          clearInterval(this.interval);
+          this.daysEl.textContent = '00';
+          this.hoursEl.textContent = '00';
+          this.minutesEl.textContent = '00';
+          this.secondsEl.textContent = '00';
+          return;
+        }
+
+        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+        this.daysEl.textContent = String(days).padStart(2, '0');
+        this.hoursEl.textContent = String(hours).padStart(2, '0');
+        this.minutesEl.textContent = String(minutes).padStart(2, '0');
+        this.secondsEl.textContent = String(seconds).padStart(2, '0');
+      }
+    }
+
+    // Initialize timer when DOM is ready
+    function initHeroTimers() {
+      document.querySelectorAll('[data-timer-end]').forEach(timer => {
+        new HeroTimer(timer);
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initHeroTimers);
+    } else {
+      initHeroTimers();
+    }
+
+    // Re-initialize on Shopify section reload
+    document.addEventListener('shopify:section:load', initHeroTimers);
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Hero with Timer",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout Settings"
+    },
+    {
+      "type": "select",
+      "id": "container_width",
+      "label": "Container Width",
+      "options": [
+        { "value": "small", "label": "Small" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "large", "label": "Large" },
+        { "value": "full", "label": "Full Width" }
+      ],
+      "default": "medium"
+    },
+    {
+      "type": "range",
+      "id": "hero_height",
+      "label": "Hero Height (px)",
+      "min": 400,
+      "max": 900,
+      "step": 50,
+      "default": 600,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "🎨 Background Settings"
+    },
+    {
+      "type": "select",
+      "id": "background_type",
+      "label": "Background Type",
+      "options": [
+        {
+          "value": "image",
+          "label": "Image Background"
+        },
+        {
+          "value": "gradient",
+          "label": "Gradient Background"
+        },
+        {
+          "value": "color",
+          "label": "Solid Color"
+        }
+      ],
+      "default": "image",
+      "info": "Choose your background style"
+    },
+    {
+      "type": "header",
+      "content": "📷 Image Background"
+    },
+    {
+      "type": "image_picker",
+      "id": "hero_image",
+      "label": "Hero Image",
+      "info": "Only shows when 'Image Background' is selected"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_gradient_overlay",
+      "label": "Use Gradient Overlay on Image",
+      "default": false,
+      "info": "Apply gradient overlay instead of solid color"
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "Overlay Color / Gradient Start",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "overlay_color_2",
+      "label": "Overlay Gradient End",
+      "default": "#434343",
+      "info": "Only used if gradient overlay is enabled"
+    },
+    {
+      "type": "range",
+      "id": "overlay_gradient_direction",
+      "label": "Overlay Gradient Direction",
+      "min": 0,
+      "max": 360,
+      "step": 45,
+      "default": 180,
+      "unit": "deg"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Overlay Opacity",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "default": 40,
+      "unit": "%"
+    },
+    {
+      "type": "header",
+      "content": "🌈 Gradient Background"
+    },
+    {
+      "type": "color",
+      "id": "gradient_color_1",
+      "label": "Gradient Color 1 (Start)",
+      "default": "#434343",
+      "info": "Only shows when 'Gradient Background' is selected"
+    },
+    {
+      "type": "color",
+      "id": "gradient_color_2",
+      "label": "Gradient Color 2 (End)",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "gradient_direction",
+      "label": "Gradient Direction",
+      "min": 0,
+      "max": 360,
+      "step": 45,
+      "default": 180,
+      "unit": "deg",
+      "info": "0=right, 90=bottom, 180=left, 270=top"
+    },
+    {
+      "type": "header",
+      "content": "🎨 Solid Color Background"
+    },
+    {
+      "type": "color",
+      "id": "solid_bg_color",
+      "label": "Background Color",
+      "default": "#000000",
+      "info": "Only shows when 'Solid Color' is selected"
+    },
+    {
+      "type": "header",
+      "content": "Badge Settings"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_badge",
+      "label": "Show Badge",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "badge_text",
+      "label": "Badge Text",
+      "default": "Limited Time Offer"
+    },
+    {
+      "type": "header",
+      "content": "Heading & Text"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Flash Sale Ending Soon"
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "Heading HTML Tag",
+      "options": [
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" },
+        { "value": "h4", "label": "H4" },
+        { "value": "h5", "label": "H5" },
+        { "value": "h6", "label": "H6" }
+      ],
+      "default": "h1",
+      "info": "Choose the HTML heading tag for SEO purposes"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading Size",
+      "min": 32,
+      "max": 80,
+      "step": 2,
+      "default": 56,
+      "unit": "px"
+    },
+    {
+      "type": "select",
+      "id": "heading_weight",
+      "label": "Heading Font Weight",
+      "options": [
+        { "value": "400", "label": "Normal" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semi Bold" },
+        { "value": "700", "label": "Bold" },
+        { "value": "800", "label": "Extra Bold" },
+        { "value": "900", "label": "Black" }
+      ],
+      "default": "700",
+      "info": "Choose how bold your heading should be"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Get up to 50% off on selected items. Don't miss out on this amazing opportunity!"
+    },
+    {
+      "type": "range",
+      "id": "text_size",
+      "label": "Text Size",
+      "min": 14,
+      "max": 28,
+      "step": 1,
+      "default": 18,
+      "unit": "px"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Countdown Timer"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_timer",
+      "label": "Show Countdown Timer",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "timer_end_date",
+      "label": "Timer End Date",
+      "info": "Format: YYYY-MM-DD HH:MM:SS (e.g., 2025-12-31 23:59:59)",
+      "default": "2025-12-31 23:59:59"
+    },
+    {
+      "type": "color",
+      "id": "timer_bg_color",
+      "label": "Timer Background Color",
+      "default": "rgba(255, 255, 255, 0.15)"
+    },
+    {
+      "type": "color",
+      "id": "timer_text_color",
+      "label": "Timer Text Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "text",
+      "id": "days_text",
+      "label": "Days Label",
+      "default": "Days"
+    },
+    {
+      "type": "text",
+      "id": "hours_text",
+      "label": "Hours Label",
+      "default": "Hours"
+    },
+    {
+      "type": "text",
+      "id": "minutes_text",
+      "label": "Minutes Label",
+      "default": "Mins"
+    },
+    {
+      "type": "text",
+      "id": "seconds_text",
+      "label": "Seconds Label",
+      "default": "Secs"
+    },
+    {
+      "type": "header",
+      "content": "Primary Button"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button Text",
+      "default": "Shop Now"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button Link"
+    },
+    {
+      "type": "color",
+      "id": "button_bg_color",
+      "label": "Button Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button Text Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_color",
+      "label": "Button Hover Color",
+      "default": "#f0f0f0"
+    },
+    {
+      "type": "header",
+      "content": "Secondary Button"
+    },
+    {
+      "type": "text",
+      "id": "button_text_2",
+      "label": "Secondary Button Text",
+      "default": "Learn More"
+    },
+    {
+      "type": "url",
+      "id": "button_link_2",
+      "label": "Secondary Button Link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero with Timer"
+    }
+  ]
+}
+{% endschema %}

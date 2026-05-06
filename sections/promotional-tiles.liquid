@@ -1,0 +1,947 @@
+{{ 'section-promotional-tiles.css' | asset_url | stylesheet_tag }}
+
+<div class="promotional-tiles-section" data-section-id="{{ section.id }}" style="padding-top: {{ section.settings.padding_top }}px; padding-bottom: {{ section.settings.padding_bottom }}px;">
+  <div class="page-width">
+    {% if section.settings.section_heading != blank or section.settings.section_subheading != blank %}
+      <div class="section-header section-header--{{ section.settings.section_heading_alignment }}">
+        {% if section.settings.section_heading != blank %}
+          <h2 class="section-header__title section-header__title--weight-{{ section.settings.section_heading_weight }}">{{ section.settings.section_heading }}</h2>
+        {% endif %}
+        {% if section.settings.section_subheading != blank %}
+          <p class="section-header__subtitle">{{ section.settings.section_subheading }}</p>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div class="tiles-grid tiles-grid--{{ section.settings.tiles_per_row }}">
+      {% for block in section.blocks %}
+        <div class="tile-item {% if block.settings.badge_text != blank %}tile-item--has-badge{% endif %}" {{ block.shopify_attributes }}>
+          {% if block.settings.link != blank %}
+            <a href="{{ block.settings.link }}" class="tile-item__link">
+          {% endif %}
+          
+          <div class="tile-item__content">
+            {% if block.settings.image != blank %}
+              <div class="tile-item__image-wrapper">
+                <img
+                  src="{{ block.settings.image | image_url: width: 800 }}"
+                  srcset="
+                    {{ block.settings.image | image_url: width: 400 }} 400w,
+                    {{ block.settings.image | image_url: width: 600 }} 600w,
+                    {{ block.settings.image | image_url: width: 800 }} 800w,
+                    {{ block.settings.image | image_url: width: 1000 }} 1000w
+                  "
+                  sizes="(min-width: 990px) {{ 100 | divided_by: section.settings.tiles_per_row }}vw, 100vw"
+                  alt="{{ block.settings.image.alt | escape }}"
+                  loading="lazy"
+                  width="{{ block.settings.image.width }}"
+                  height="{{ block.settings.image.height }}"
+                >
+                <div class="tile-item__overlay"></div>
+              </div>
+            {% endif %}
+
+            {% if block.settings.badge_text != blank %}
+              <div class="tile-item__badge tile-item__badge--{{ block.settings.badge_position }} tile-item__badge--{{ block.settings.badge_style }}">
+                {{ block.settings.badge_text }}
+              </div>
+            {% endif %}
+
+            <div class="tile-item__text-content tile-item__text-content--{{ block.settings.text_position }} tile-item__text-content--align-{{ block.settings.text_alignment }}">
+              {% if block.settings.heading != blank %}
+                <h3 class="tile-item__heading tile-item__heading--weight-{{ block.settings.heading_weight }}">{{ block.settings.heading }}</h3>
+              {% endif %}
+
+              {% if block.settings.subheading != blank %}
+                <p class="tile-item__subheading tile-item__subheading--weight-{{ block.settings.subheading_weight }} tile-item__subheading--size-{{ block.settings.subheading_size }}">{{ block.settings.subheading }}</p>
+              {% endif %}
+
+              {% if block.settings.button_label != blank and block.settings.button_position == 'follow-text' %}
+                <span class="tile-item__button tile-item__button--{{ block.settings.button_position }}">
+                  {{ block.settings.button_label }}
+                </span>
+              {% endif %}
+            </div>
+
+            {% if block.settings.button_label != blank and block.settings.button_position != 'follow-text' %}
+              <span class="tile-item__button tile-item__button--{{ block.settings.button_position }}">
+                {{ block.settings.button_label }}
+              </span>
+            {% endif %}
+          </div>
+
+          {% if block.settings.link != blank %}
+            </a>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+  /* Scope all styles to this section only */
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] {
+    padding: 0;
+    font-family: 'Poppins', sans-serif;
+  }
+
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .page-width {
+    max-width: var(--page-width, 1600px);
+    margin: 0 auto;
+    padding: 0 var(--spacing-medium, 40px);
+  }
+
+  /* Section Header Styles */
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .section-header {
+    text-align: center;
+    margin: 0 0 32px;
+  }
+
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .section-header__title {
+    font-size: 2.3rem;
+    font-weight: 300;
+    margin: 0 0 4px !important;
+    font-family: 'Poppins', sans-serif;
+    color: #1a1a1a;
+    line-height: 1.22;
+  }
+
+  /* Section Heading Weight Options */
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .section-header__title--weight-300 {
+    font-weight: 300;
+  }
+
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .section-header__title--weight-400 {
+    font-weight: 400;
+  }
+
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .section-header__title--weight-500 {
+    font-weight: 500;
+  }
+
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .section-header__title--weight-600 {
+    font-weight: 600;
+  }
+
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .section-header__title--weight-700 {
+    font-weight: 700;
+  }
+  
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .section-header--left {
+    text-align: left;
+  }
+  
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .section-header--center {
+    text-align: center;
+  }
+  
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .section-header--right {
+    text-align: right;
+  }
+
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .section-header--left .section-header__subtitle {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .section-header--right .section-header__subtitle {
+    margin-left: auto;
+    margin-right: 0;
+  }
+
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .section-header__subtitle {
+    font-size: 1.05rem;
+    font-weight: 300;
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    color: #666;
+    line-height: 1.5;
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* Grid Styles */
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tiles-grid {
+    display: grid;
+    gap: 20px;
+    margin: 0;
+  }
+
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tiles-grid--2 {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  }
+
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tiles-grid--3 {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  }
+
+  @media (min-width: 750px) {
+    .promotional-tiles-section[data-section-id="{{ section.id }}"] .tiles-grid--2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .promotional-tiles-section[data-section-id="{{ section.id }}"] .tiles-grid--3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  /* Tile Item Styles */
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0;
+    transition: transform 0.3s ease;
+  }
+
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item:hover {
+    transform: translateY(-3px);
+  }
+
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__content {
+    position: relative;
+    height: 100%;
+    min-height: 450px;
+  }
+
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__image-wrapper {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__image-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item:hover .tile-item__image-wrapper img {
+    transform: scale(1.05);
+  }
+
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.2));
+  }
+
+  /* Badge Styles */
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__badge {
+    position: absolute;
+    z-index: 3;
+    padding: 8px 16px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    border-radius: 4px;
+  }
+
+  /* Badge Position - Top Left */
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__badge--top-left {
+    top: 20px;
+    left: 20px;
+  }
+
+  /* Badge Position - Top Right */
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__badge--top-right {
+    top: 20px;
+    right: 20px;
+  }
+
+  /* Badge Position - Bottom Left */
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__badge--bottom-left {
+    bottom: 20px;
+    left: 20px;
+  }
+
+  /* Badge Position - Bottom Right */
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__badge--bottom-right {
+    bottom: 20px;
+    right: 20px;
+  }
+
+  /* Badge Style - Primary (Red) */
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__badge--primary {
+    background-color: #e74c3c;
+    color: white;
+  }
+
+  /* Badge Style - Secondary (Black) */
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__badge--secondary {
+    background-color: #1a1a1a;
+    color: white;
+  }
+
+  /* Badge Style - Success (Green) */
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__badge--success {
+    background-color: #27ae60;
+    color: white;
+  }
+
+  /* Badge Style - Warning (Orange) */
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__badge--warning {
+    background-color: #f39c12;
+    color: white;
+  }
+
+  /* Badge Style - Light */
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__badge--light {
+    background-color: rgba(255, 255, 255, 0.95);
+    color: #1a1a1a;
+  }
+
+  /* Badge Style - Outline */
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__badge--outline {
+    background-color: transparent;
+    color: white;
+    border: 2px solid white;
+  }
+
+  /* Text Content Positioning */
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__text-content {
+    position: relative;
+    z-index: 2;
+    padding: 32px 26px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    color: white;
+  }
+
+  /* When badge is present at top, add extra padding to top text position */
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item--has-badge .tile-item__text-content--top {
+    padding-top: 75px;
+  }
+
+  /* Text Alignment Options */
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__text-content--align-left {
+    text-align: left;
+    align-items: flex-start;
+  }
+
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__text-content--align-center {
+    text-align: center;
+    align-items: center;
+  }
+
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__text-content--align-right {
+    text-align: right;
+    align-items: flex-end;
+  }
+
+  /* Top positioning */
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__text-content--top {
+    justify-content: flex-start;
+    padding-top: 40px;
+  }
+
+  /* Center positioning */
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__text-content--center {
+    justify-content: center;
+  }
+
+  /* Bottom positioning */
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__text-content--bottom {
+    justify-content: flex-end;
+    padding-bottom: 40px;
+  }
+
+  /* Tile Text Styles */
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__heading {
+    font-size: 2rem;
+    font-weight: 400;
+    margin: 0 0 4px !important;
+    font-family: 'Poppins', sans-serif;
+    letter-spacing: 3px;
+    line-height: 1.18;
+    text-transform: uppercase;
+  }
+
+  /* Heading Weight Options */
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__heading--weight-300 {
+    font-weight: 300;
+  }
+
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__heading--weight-400 {
+    font-weight: 400;
+  }
+
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__heading--weight-500 {
+    font-weight: 500;
+  }
+
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__heading--weight-600 {
+    font-weight: 600;
+  }
+
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__heading--weight-700 {
+    font-weight: 700;
+  }
+
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__subheading {
+    font-size: 1rem;
+    font-weight: 300;
+    margin: 0 0 16px;
+    font-family: 'Poppins', sans-serif;
+    letter-spacing: 0.5px;
+  }
+
+  /* Subheading Size Options */
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__subheading--size-small {
+    font-size: 0.875rem;
+  }
+
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__subheading--size-medium {
+    font-size: 1rem;
+  }
+
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__subheading--size-large {
+    font-size: 1.125rem;
+  }
+
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__subheading--size-xlarge {
+    font-size: 1.25rem;
+  }
+
+  /* Subheading Weight Options */
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__subheading--weight-300 {
+    font-weight: 300;
+  }
+
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__subheading--weight-400 {
+    font-weight: 400;
+  }
+
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__subheading--weight-500 {
+    font-weight: 500;
+  }
+
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__subheading--weight-600 {
+    font-weight: 600;
+  }
+
+  /* Button Base Styles */
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__button {
+    display: inline-block;
+    padding: 14px 40px;
+    background-color: rgba(255, 255, 255, 0.95);
+    color: #1a1a1a;
+    text-decoration: none;
+    font-weight: 400;
+    border-radius: 0;
+    transition: all 0.3s ease;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.875rem;
+    letter-spacing: 1px;
+    cursor: pointer;
+    white-space: nowrap;
+    width: auto;
+  }
+
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item:hover .tile-item__button {
+    background-color: #1a1a1a;
+    color: white;
+  }
+
+  /* Button Position - Top */
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__button--top {
+    position: absolute;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    z-index: 3;
+  }
+
+  /* When badge is present, adjust top button position */
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item--has-badge .tile-item__button--top {
+    top: 90px;
+  }
+
+  /* Button Position - Center */
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__button--center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0;
+    z-index: 3;
+  }
+
+  /* Button Position - Bottom */
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__button--bottom {
+    position: absolute;
+    bottom: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    z-index: 3;
+  }
+
+  /* Button Position - Follow Text (default behavior) */
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__button--follow-text {
+    position: relative;
+    margin-top: 0;
+    transform: none;
+  }
+
+  /* Mobile Responsive */
+  @media (max-width: 749px) {
+    .promotional-tiles-section[data-section-id="{{ section.id }}"] {
+      padding: 0;
+    }
+
+    .promotional-tiles-section[data-section-id="{{ section.id }}"] .page-width {
+      padding: 0 var(--spacing-small, 20px);
+    }
+
+    .promotional-tiles-section[data-section-id="{{ section.id }}"] .section-header {
+      margin: 0 0 24px;
+    }
+
+    .promotional-tiles-section[data-section-id="{{ section.id }}"] .section-header__title {
+      font-size: 1.7rem;
+      margin-bottom: 4px !important;
+    }
+
+    .promotional-tiles-section[data-section-id="{{ section.id }}"] .section-header__subtitle {
+      font-size: 0.95rem;
+    }
+
+    .promotional-tiles-section[data-section-id="{{ section.id }}"] .tiles-grid {
+      gap: 15px;
+    }
+
+    .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__content {
+      min-height: 360px;
+    }
+
+    .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__heading {
+      font-size: 1.4rem;
+      letter-spacing: 2px;
+      margin-bottom: 4px !important;
+    }
+
+    .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__subheading {
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+
+    .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__button {
+      padding: 12px 30px;
+      font-size: 0.8rem;
+    }
+
+    .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__text-content {
+      padding: 26px 18px;
+    }
+
+    .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__text-content--top {
+      padding-top: 32px;
+    }
+
+    /* When badge is present on mobile, add extra padding */
+    .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item--has-badge .tile-item__text-content--top {
+      padding-top: 60px;
+    }
+
+    .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__text-content--bottom {
+      padding-bottom: 32px;
+    }
+
+    /* Mobile button positioning adjustments */
+    .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__button--top {
+      top: 40px;
+    }
+
+    .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item--has-badge .tile-item__button--top {
+      top: 65px;
+    }
+
+    .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__button--bottom {
+      bottom: 40px;
+    }
+
+    /* Mobile badge positioning adjustments */
+    .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__badge--top-left,
+    .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__badge--top-right {
+      top: 15px;
+    }
+
+    .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__badge--bottom-left,
+    .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__badge--bottom-right {
+      bottom: 15px;
+    }
+
+    .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__badge--top-left,
+    .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__badge--bottom-left {
+      left: 15px;
+    }
+
+    .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__badge--top-right,
+    .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__badge--bottom-right {
+      right: 15px;
+    }
+
+    .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__badge {
+      padding: 6px 12px;
+      font-size: 0.7rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .promotional-tiles-section[data-section-id="{{ section.id }}"] .section-header__title {
+      font-size: 1.5rem;
+    }
+
+    .promotional-tiles-section[data-section-id="{{ section.id }}"] .section-header__subtitle {
+      font-size: 0.9rem;
+    }
+
+    .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__content {
+      min-height: 320px;
+    }
+
+    .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__heading {
+      font-size: 1.3rem;
+      letter-spacing: 1.5px;
+    }
+
+    .promotional-tiles-section[data-section-id="{{ section.id }}"] .tile-item__subheading {
+      font-size: 0.85rem;
+    }
+  }
+
+  /* REMOVE BOTH TOP & BOTTOM SPACING AROUND SECTION (DESKTOP BEHAVIOUR) */
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .page-width {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+
+  .promotional-tiles-section[data-section-id="{{ section.id }}"] .tiles-grid {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+
+  .section:has(.promotional-tiles-section[data-section-id="{{ section.id }}"]),
+  .shopify-section:has(.promotional-tiles-section[data-section-id="{{ section.id }}"]) {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Promotional Tiles",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Top Padding",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom Padding",
+      "default": 40
+    },
+    {
+      "type": "text",
+      "id": "section_heading",
+      "label": "Section Heading",
+      "default": "Featured Products"
+    },
+    {
+      "type": "select",
+      "id": "section_heading_weight",
+      "label": "Section Heading Font Weight",
+      "options": [
+        { "value": "300", "label": "Light (300)" },
+        { "value": "400", "label": "Regular (400)" },
+        { "value": "500", "label": "Medium (500)" },
+        { "value": "600", "label": "Semi-Bold (600)" },
+        { "value": "700", "label": "Bold (700)" }
+      ],
+      "default": "300"
+    },
+    {
+      "type": "select",
+      "id": "section_heading_alignment",
+      "label": "Section Heading Alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "textarea",
+      "id": "section_subheading",
+      "label": "Section Subheading",
+      "default": "Discover our latest collection"
+    },
+    {
+      "type": "select",
+      "id": "tiles_per_row",
+      "label": "Tiles per row",
+      "options": [
+        { "value": "2", "label": "2" },
+        { "value": "3", "label": "3" }
+      ],
+      "default": "3"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tile",
+      "name": "Tile",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "header",
+          "content": "Badge Settings"
+        },
+        {
+          "type": "text",
+          "id": "badge_text",
+          "label": "Badge Text",
+          "info": "Leave empty to hide badge"
+        },
+        {
+          "type": "select",
+          "id": "badge_position",
+          "label": "Badge Position",
+          "options": [
+            { "value": "top-left", "label": "Top Left" },
+            { "value": "top-right", "label": "Top Right" },
+            { "value": "bottom-left", "label": "Bottom Left" },
+            { "value": "bottom-right", "label": "Bottom Right" }
+          ],
+          "default": "top-right"
+        },
+        {
+          "type": "select",
+          "id": "badge_style",
+          "label": "Badge Style",
+          "options": [
+            { "value": "primary", "label": "Primary (Red)" },
+            { "value": "secondary", "label": "Secondary (Black)" },
+            { "value": "success", "label": "Success (Green)" },
+            { "value": "warning", "label": "Warning (Orange)" },
+            { "value": "light", "label": "Light (White)" },
+            { "value": "outline", "label": "Outline (White Border)" }
+          ],
+          "default": "primary"
+        },
+        {
+          "type": "header",
+          "content": "Content Settings"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "SAVE UP TO $900"
+        },
+        {
+          "type": "select",
+          "id": "heading_weight",
+          "label": "Heading Font Weight",
+          "options": [
+            { "value": "300", "label": "Light (300)" },
+            { "value": "400", "label": "Regular (400)" },
+            { "value": "500", "label": "Medium (500)" },
+            { "value": "600", "label": "Semi-Bold (600)" },
+            { "value": "700", "label": "Bold (700)" }
+          ],
+          "default": "400"
+        },
+        {
+          "type": "text",
+          "id": "subheading",
+          "label": "Subheading",
+          "default": "On select adjustable sets"
+        },
+        {
+          "type": "select",
+          "id": "subheading_size",
+          "label": "Subheading Font Size",
+          "options": [
+            { "value": "small", "label": "Small" },
+            { "value": "medium", "label": "Medium" },
+            { "value": "large", "label": "Large" },
+            { "value": "xlarge", "label": "Extra Large" }
+          ],
+          "default": "medium"
+        },
+        {
+          "type": "select",
+          "id": "subheading_weight",
+          "label": "Subheading Font Weight",
+          "options": [
+            { "value": "300", "label": "Light (300)" },
+            { "value": "400", "label": "Regular (400)" },
+            { "value": "500", "label": "Medium (500)" },
+            { "value": "600", "label": "Semi-Bold (600)" }
+          ],
+          "default": "300"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button Label",
+          "default": "Shop Now"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "header",
+          "content": "Layout Settings"
+        },
+        {
+          "type": "select",
+          "id": "text_alignment",
+          "label": "Text Alignment",
+          "options": [
+            { "value": "left", "label": "Left" },
+            { "value": "center", "label": "Center" },
+            { "value": "right", "label": "Right" }
+          ],
+          "default": "center",
+          "info": "Align heading, subheading, and button horizontally"
+        },
+        {
+          "type": "select",
+          "id": "text_position",
+          "label": "Text Vertical Position",
+          "options": [
+            { "value": "top", "label": "Top" },
+            { "value": "center", "label": "Center" },
+            { "value": "bottom", "label": "Bottom" }
+          ],
+          "default": "center",
+          "info": "Position text vertically on the tile"
+        },
+        {
+          "type": "select",
+          "id": "button_position",
+          "label": "Button Position",
+          "options": [
+            { "value": "follow-text", "label": "Below Text (Default)" },
+            { "value": "top", "label": "Top of Card" },
+            { "value": "center", "label": "Center of Card" },
+            { "value": "bottom", "label": "Bottom of Card" }
+          ],
+          "default": "follow-text",
+          "info": "Position button independently from text"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Promotional Tiles",
+      "settings": {
+        "padding_top": 40,
+        "padding_bottom": 40,
+        "section_heading": "Featured Products",
+        "section_heading_weight": "300",
+        "section_heading_alignment": "center",
+        "section_subheading": "Discover our latest collection of premium furniture"
+      },
+      "blocks": [
+        {
+          "type": "tile",
+          "settings": {
+            "heading": "SAVE UP TO $900",
+            "subheading": "On select adjustable sets",
+            "button_label": "Shop Now",
+            "text_alignment": "center",
+            "text_position": "top",
+            "button_position": "follow-text",
+            "heading_weight": "400",
+            "subheading_size": "medium",
+            "subheading_weight": "300",
+            "badge_text": "SALE",
+            "badge_position": "top-right",
+            "badge_style": "primary"
+          }
+        },
+        {
+          "type": "tile",
+          "settings": {
+            "heading": "SAVE $1000",
+            "subheading": "On select mattresses",
+            "button_label": "Shop Now",
+            "text_alignment": "center",
+            "text_position": "center",
+            "button_position": "bottom",
+            "heading_weight": "400",
+            "subheading_size": "medium",
+            "subheading_weight": "300",
+            "badge_text": "HOT DEAL",
+            "badge_position": "top-right",
+            "badge_style": "warning"
+          }
+        },
+        {
+          "type": "tile",
+          "settings": {
+            "heading": "ONLY $999",
+            "subheading": "Queen adjustable sets",
+            "button_label": "Shop Now",
+            "text_alignment": "center",
+            "text_position": "bottom",
+            "button_position": "follow-text",
+            "heading_weight": "400",
+            "subheading_size": "medium",
+            "subheading_weight": "300",
+            "badge_text": "NEW",
+            "badge_position": "top-right",
+            "badge_style": "success"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
